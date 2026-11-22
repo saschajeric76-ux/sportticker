@@ -1,7 +1,20 @@
 {
-  "updated": "2026-11-15",
+  "updated": "2026-11-22",
   "region": "Deutschland & Alpenregion",
   "items": [
+    {
+      "id": "taunus-ultratrail-2027",
+      "title": "Taunus Ultratrail",
+      "sport": "trail",
+      "area": "Deutschland",
+      "date": "2027-01-15",
+      "dateStatus": "offen",
+      "location": "Grävenwiesbach, Hessen, Deutschland",
+      "distance": "60 km / 1.000 hm",
+      "url": "https://www.finishers.com/da/e/taunus-ultratrail",
+      "info": "Winter-Ultratrail durch den Hintertaunus, laut Kalender Mitte Januar. Genauen Termin auf taunus-ultratrail.de prüfen.",
+      "added": "2026-11-22"
+    },
     {
       "id": "woerthersee-gravel-2027",
       "title": "Wörthersee Gravel Race",
@@ -16,6 +29,20 @@
       "area": "Alpen"
     },
     {
+      "id": "piemontgravel-2027",
+      "title": "Piemontgravel",
+      "sport": "gravel",
+      "area": "Alpen",
+      "date": "2027-04-15",
+      "endDate": "2027-04-18",
+      "dateStatus": "unbestätigt",
+      "location": "Bra, Piemont, Italien",
+      "distance": "111 / 222 / 333 / 444 km",
+      "url": "https://www.bike-x.de/alle-radarten/gravelbike/piemontgravel-2027-anmeldung/",
+      "info": "Unsupported Bikepacking-Event durch die Langhe und vorbei an Turin bis zur Basilica di Superga. Anmeldung bereits offen.",
+      "added": "2026-11-22"
+    },
+    {
       "id": "harz-gravel-2027",
       "title": "Harz Gravel",
       "sport": "gravel",
@@ -27,6 +54,20 @@
       "url": "https://www.intervals.icu/events/DE/cycling/",
       "info": "Gravel-Event im Harz zum Saisonauftakt; Strecken und Anmeldung beim Veranstalter prüfen.",
       "added": "2026-11-15"
+    },
+    {
+      "id": "gravel-rallye-rheintal-2027",
+      "title": "Gravel Rallye Rhine Valley",
+      "sport": "gravel",
+      "area": "Deutschland",
+      "date": "2027-04-22",
+      "dateStatus": "unbestätigt",
+      "location": "Freiburg im Breisgau, Baden-Württemberg, Deutschland",
+      "distance": "145 / 330 / 555 km",
+      "url": "https://www.bike-magazin.de/touren/deutschland/gravel-rallye-2027-rhein-schwarzwald/",
+      "info": "Selbst navigierte Rallye ab Freiburg durch Rheinebene, Elsass und bis Heidelberg, ohne Zeitwertung im „4+4“-Modus (vier Tage Startfenster). Frühbucherpreis bis 6. Januar, kombinierbar mit dem Bike Festival Freiburg.",
+      "added": "2026-11-14",
+      "endDate": "2027-04-25"
     },
     {
       "id": "ultratrail-fraenkische-schweiz-2027",
@@ -108,19 +149,6 @@
       "area": "Alpen"
     },
     {
-      "id": "gravel-rallye-rheintal-2027",
-      "title": "Gravel Rallye Rheintal",
-      "sport": "gravel",
-      "area": "Deutschland",
-      "date": "2027-05-15",
-      "dateStatus": "offen",
-      "location": "Eichstetten am Kaiserstuhl, Baden-Württemberg",
-      "distance": "ca. 300 km / 3.000 hm, 3 Tage",
-      "url": "https://www.finishers.com/de/e/gravel-rallye-rhein-tal",
-      "info": "Dreitägiges Gravel-Event am Kaiserstuhl ohne Zeitrennen, mit Poker-Wertung. Termin laut Kalender Anfang Mai.",
-      "added": "2026-11-14"
-    },
-    {
       "id": "rennsteiglauf-2027",
       "title": "GutsMuths-Rennsteiglauf",
       "sport": "lauf",
@@ -184,6 +212,20 @@
       "url": "https://bikepacking.com/event/shores-switchbacks-2027/",
       "info": "Unsupported Gravel-Event rund um den Bodensee und durch die Allgäuer Voralpen.",
       "added": "2026-11-14"
+    },
+    {
+      "id": "rad-race-one-twenty-2027",
+      "title": "Rad Race One Twenty",
+      "sport": "rad",
+      "area": "Alpen",
+      "date": "2027-06-12",
+      "endDate": "2027-06-13",
+      "dateStatus": "unbestätigt",
+      "location": "Allgäu & Bregenzerwald, Deutschland/Österreich",
+      "distance": "2 Etappen: 6,8 km EZF + 126 km / 2.230 hm",
+      "url": "https://www.tour-magazin.de/event/jedermann-rennen/rad-race-one-twenty-2027-solo/",
+      "info": "Zweitägiges Rennen mit Team-Zeitfahren zum Jochpass und Straßenrennen am zweiten Tag. 2027 erstmals auch für Solostarter mit eigener Wertung.",
+      "added": "2026-11-22"
     },
     {
       "id": "ironman-klagenfurt-2027",
@@ -363,6 +405,20 @@
       "area": "Alpen"
     },
     {
+      "id": "gravel-rallye-black-forest-2027",
+      "title": "Gravel Rallye Black Forest",
+      "sport": "gravel",
+      "area": "Deutschland",
+      "date": "2027-07-15",
+      "endDate": "2027-07-18",
+      "dateStatus": "unbestätigt",
+      "location": "Titisee, Schwarzwald, Baden-Württemberg, Deutschland",
+      "distance": "165 / 330 / 555 km (bis 7.000 hm)",
+      "url": "https://www.bike-magazin.de/touren/deutschland/gravel-rallye-2027-rhein-schwarzwald/",
+      "info": "Rallye ohne Zeitwertung vom Titisee über den Rheinfall bis ins Allgäu und zurück, Startfenster über vier Tage. Frühbucherpreis bis 6. Januar.",
+      "added": "2026-11-22"
+    },
+    {
       "id": "salzkammergut-trophy-2027",
       "title": "Salzkammergut Trophy (30. Jubiläum)",
       "sport": "rad",
@@ -387,6 +443,20 @@
       "url": "https://www.megamarsch.de/erfurt",
       "info": "Fordernde Langstreckenwanderung durch Thüringen.",
       "added": "2026-11-14"
+    },
+    {
+      "id": "alps2x-2027",
+      "title": "Alps2X",
+      "sport": "gravel",
+      "area": "Alpen",
+      "date": "2027-07-17",
+      "endDate": "2027-07-24",
+      "dateStatus": "bestätigt",
+      "location": "Bregenz, Vorarlberg, Österreich",
+      "distance": "ca. 800 km / 18.000 hm (Alps2Go: 450 km)",
+      "url": "https://www.tour-magazin.de/event/tour-transalp/alps2x-neues-gravel-ultra-abenteuer-fuhrt-zweimal-uber-die-alpen/",
+      "info": "Neues unsupportetes Gravel-Ultra zweimal über die Alpen bis zum Comer See und zurück, rund 45 % Schotter. Max. 150 Startplätze, Anmeldung ab 1. Dezember 2026.",
+      "added": "2026-11-22"
     },
     {
       "id": "grossglockner-ultratrail-2027",
@@ -443,14 +513,40 @@
       "added": "2026-11-15"
     },
     {
+      "id": "munich-triathlon-2027",
+      "title": "Munich Triathlon",
+      "sport": "tri",
+      "area": "Deutschland",
+      "date": "2027-07-25",
+      "dateStatus": "bestätigt",
+      "location": "Olympiapark, München, Bayern, Deutschland",
+      "distance": "Sprint & Olympische Distanz",
+      "url": "https://www.olympiapark.de/en/events/munich-triathlon-2027-n6124",
+      "info": "Premiere im Olympiapark mit Schwimmen im Olympiasee und Laufstrecke über den Olympiaberg. Anmeldung über munich-triathlon.com.",
+      "added": "2026-11-22"
+    },
+    {
+      "id": "transalpine-run-2027",
+      "title": "Transalpine Run",
+      "sport": "trail",
+      "area": "Alpen",
+      "date": "2027-08-15",
+      "dateStatus": "offen",
+      "location": "Start in Lenzerheide, Graubünden, Schweiz",
+      "distance": "7–8 Etappen, ca. 258 km / 15.300 hm",
+      "url": "https://finishers.com/fr/e/transalpine-run",
+      "info": "Der Klassiker unter den Etappen-Trailläufen über die Alpen, im Zweierteam oder solo. Laut Kalender Ende August, genaue Tage noch offen.",
+      "added": "2026-11-22"
+    },
+    {
       "id": "oetztaler-2027",
       "title": "Ötztaler Radmarathon",
       "sport": "rad",
       "date": "2027-08-29",
-      "dateStatus": "unbestätigt",
+      "dateStatus": "bestätigt",
       "location": "Sölden, Tirol, Österreich",
       "distance": "227 km / 5.500 hm",
-      "url": "https://www.oetztal.com/en/events-leisure-tips/event-calendar/oetztal-cycle-marathon.e-c7fc8f99-2ef4-44bf-80fd-8907e7ebd8ca",
+      "url": "https://www.soelden.com/summer/events/oetztal-cycle-marathon.html",
       "info": "Der Klassiker über Kühtai, Brenner, Jaufenpass und Timmelsjoch. Startplätze sehr begehrt, meist per Verlosung.",
       "added": "2026-11-14",
       "area": "Alpen"
@@ -467,6 +563,20 @@
       "info": "Mitteldistanz vor Bergkulisse am Zeller See.",
       "added": "2026-11-14",
       "area": "Alpen"
+    },
+    {
+      "id": "triathlon-wm-hamburg-2027",
+      "title": "Triathlon-WM Altersklassen & Open Races Hamburg",
+      "sport": "tri",
+      "area": "Deutschland",
+      "date": "2027-09-09",
+      "endDate": "2027-09-12",
+      "dateStatus": "bestätigt",
+      "location": "Hamburg, Deutschland",
+      "distance": "Sprint & Kurzdistanz",
+      "url": "https://triathlon.org/events/de/2027-world-triathlon-age-group-championships-hamburg",
+      "info": "Altersklassen-WM in Hamburg, parallel laufen Open Races über Sprint- und Kurzdistanz für alle. Anmeldung zu den Open Races soll im Herbst 2026 starten.",
+      "added": "2026-11-22"
     },
     {
       "id": "gravel-ground-2027",
