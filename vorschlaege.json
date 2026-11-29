@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-22",
+  "updated": "2026-11-29",
   "region": "Deutschland & Alpenregion",
   "items": [
     {
@@ -14,6 +14,32 @@
       "url": "https://www.finishers.com/da/e/taunus-ultratrail",
       "info": "Winter-Ultratrail durch den Hintertaunus, laut Kalender Mitte Januar. Genauen Termin auf taunus-ultratrail.de prüfen.",
       "added": "2026-11-22"
+    },
+    {
+      "id": "megamarsch-moenchengladbach-2027",
+      "title": "Megamarsch Mönchengladbach",
+      "sport": "wandern",
+      "area": "Deutschland",
+      "date": "2027-03-20",
+      "dateStatus": "bestätigt",
+      "location": "Mönchengladbach, Nordrhein-Westfalen, Deutschland",
+      "distance": "50 km / 12 h oder 25 km / 6 h",
+      "url": "https://www.megamarsch.de/moenchengladbach",
+      "info": "Flacher Saisonauftakt der Megamarsch-Reihe mit Start und Ziel am Borussia-Stadion; 2027 erstmals auch über 25 km. Tickets über Eventbrite.",
+      "added": "2026-11-29"
+    },
+    {
+      "id": "freiburg-marathon-2027",
+      "title": "Mein Freiburg Marathon",
+      "sport": "lauf",
+      "area": "Deutschland",
+      "date": "2027-04-04",
+      "dateStatus": "bestätigt",
+      "location": "Freiburg im Breisgau, Baden-Württemberg, Deutschland",
+      "distance": "42,195 km / 21,1 km / 10 km",
+      "url": "https://www.schwarzwald-tourismus.info/veranstaltungen/mein-freiburg-marathon-2027-3a72b8ae7b",
+      "info": "Frühjahrsmarathon am Rand des Schwarzwalds mit Start und Ziel an der Messe; dazu Halbmarathon, Staffel und 10-km-Lauf.",
+      "added": "2026-11-29"
     },
     {
       "id": "woerthersee-gravel-2027",
@@ -89,11 +115,11 @@
       "sport": "lauf",
       "area": "Deutschland",
       "date": "2027-04-25",
-      "dateStatus": "unbestätigt",
+      "dateStatus": "bestätigt",
       "location": "Hamburg, Deutschland",
       "distance": "42,195 km",
-      "url": "https://www.finishers.com/de/e/hamburg-marathon",
-      "info": "Größter Frühjahrsmarathon Deutschlands. Halbmarathon und Staffel sind für 2027 schon ausverkauft, Marathon-Plätze (135 €) noch erhältlich.",
+      "url": "https://haspa-marathon-hamburg.de/en/news/",
+      "info": "Größter Frühjahrsmarathon Deutschlands. Laut Veranstalter sind Marathon, Halbmarathon und Staffel für 2027 inzwischen komplett ausverkauft.",
       "added": "2026-11-15"
     },
     {
@@ -110,19 +136,6 @@
       "added": "2026-11-14"
     },
     {
-      "id": "megamarsch-hannover-2027",
-      "title": "Megamarsch Hannover",
-      "sport": "wandern",
-      "area": "Deutschland",
-      "date": "2027-05-08",
-      "dateStatus": "bestätigt",
-      "location": "Hannover, Niedersachsen",
-      "distance": "50 km (12 h) oder 25 km (6 h)",
-      "url": "https://www.megamarsch.de/hannover",
-      "info": "Langstreckenwanderung durch Parks und an Flüssen entlang, 2027 erstmals auch mit 25 km.",
-      "added": "2026-11-14"
-    },
-    {
       "id": "allgaeuer-radmarathon-2027",
       "title": "Allgäuer Radmarathon",
       "sport": "rad",
@@ -134,6 +147,19 @@
       "url": "https://www.intervals.icu/events/DE/cycling/",
       "info": "Radmarathon mit Start in Immenstadt durch das Allgäuer Voralpenland; Streckenlängen beim Veranstalter prüfen.",
       "added": "2026-11-15"
+    },
+    {
+      "id": "megamarsch-hannover-2027",
+      "title": "Megamarsch Hannover",
+      "sport": "wandern",
+      "area": "Deutschland",
+      "date": "2027-05-08",
+      "dateStatus": "bestätigt",
+      "location": "Hannover, Niedersachsen",
+      "distance": "50 km (12 h) oder 25 km (6 h)",
+      "url": "https://www.megamarsch.de/hannover",
+      "info": "Langstreckenwanderung durch Parks und an Flüssen entlang, 2027 erstmals auch mit 25 km.",
+      "added": "2026-11-14"
     },
     {
       "id": "gravel-peaks-2027",
@@ -173,6 +199,19 @@
       "url": "https://www.tour-magazin.de/event/jedermann-rennen/rund-um-koln-2027-anmeldung/",
       "info": "Ältestes deutsches Eintagesrennen, mit Jedermann-Rennen durchs Bergische Land. Anmeldung offen, die Plätze gehen schnell weg.",
       "added": "2026-11-14"
+    },
+    {
+      "id": "italy-divide-2027",
+      "title": "Italy Divide",
+      "sport": "gravel",
+      "area": "Alpen",
+      "date": "2027-05-25",
+      "dateStatus": "unbestätigt",
+      "location": "Start Bari/Pompeji/Rom – Ziel Torbole, Gardasee, Italien",
+      "distance": "1.600 / 1.200 / 700 km",
+      "url": "https://www.tour-magazin.de/event/jedermann-rennen/italy-divide-2027-gravel/",
+      "info": "Unsupported Gravel-Bikepacking-Rennen quer durch Italien bis an den Gardasee, gestaffelte Starts 25.–27. Mai je nach Route. Neu: begleitete Variante in sieben Etappen.",
+      "added": "2026-11-29"
     },
     {
       "id": "point-of-return-2027",
@@ -239,6 +278,19 @@
       "info": "Langdistanz mit Schwimmen im Wörthersee, einer der traditionsreichsten IRONMAN in Europa.",
       "added": "2026-11-14",
       "area": "Alpen"
+    },
+    {
+      "id": "ironman-hamburg-2027",
+      "title": "Ironman European Championship Hamburg",
+      "sport": "tri",
+      "area": "Deutschland",
+      "date": "2027-06-15",
+      "dateStatus": "offen",
+      "location": "Hamburg, Deutschland",
+      "distance": "3,8 / 180 / 42,2 km",
+      "url": "https://www.finishers.com/course/ironman-championnat-d-europe-hambourg",
+      "info": "Langdistanz-EM mitten in Hamburg mit Schwimmen in der Alster und flachem Radkurs; bisher nur „Anfang Juni“ angekündigt.",
+      "added": "2026-11-29"
     },
     {
       "id": "zugspitz-ultratrail-2027",
@@ -336,17 +388,17 @@
       "area": "Alpen"
     },
     {
-      "id": "maratona-2027",
-      "title": "Maratona dles Dolomites (40. Ausgabe)",
-      "sport": "rad",
-      "date": "2027-07-04",
+      "id": "megamarsch-duesseldorf-2027",
+      "title": "Megamarsch Düsseldorf",
+      "sport": "wandern",
+      "area": "Deutschland",
+      "date": "2027-07-03",
       "dateStatus": "bestätigt",
-      "location": "La Villa, Alta Badia, Südtirol",
-      "distance": "55 / 106 / 138 km",
-      "url": "https://www.maratona.it",
-      "info": "Jubiläumsausgabe über die Dolomitenpässe. Ein Teil der 8.000 Startplätze wird verlost – Anmeldefristen auf maratona.it prüfen.",
-      "added": "2026-11-14",
-      "area": "Alpen"
+      "location": "Düsseldorf, Nordrhein-Westfalen, Deutschland",
+      "distance": "50 km / 12 h",
+      "url": "https://www.megamarsch.de/düsseldorf",
+      "info": "50 km in zwölf Stunden rund um Düsseldorf, Start und Ziel an der Mitsubishi Electric Halle. Startzeiten sind buchbar, solange verfügbar.",
+      "added": "2026-11-29"
     },
     {
       "id": "challenge-roth-2027",
@@ -360,6 +412,19 @@
       "url": "https://endurance.biz/2026/industry-news/coordinating-with-ironman-in-germany-datev-challenge-roth-confirms-date-for-2027-event/",
       "info": "Eine der berühmtesten Langdistanzen der Welt, mit legendärer Stimmung am Solarer Berg.",
       "added": "2026-11-14"
+    },
+    {
+      "id": "maratona-2027",
+      "title": "Maratona dles Dolomites (40. Ausgabe)",
+      "sport": "rad",
+      "date": "2027-07-04",
+      "dateStatus": "bestätigt",
+      "location": "La Villa, Alta Badia, Südtirol",
+      "distance": "55 / 106 / 138 km",
+      "url": "https://www.maratona.it",
+      "info": "Jubiläumsausgabe über die Dolomitenpässe. Ein Teil der 8.000 Startplätze wird verlost – Anmeldefristen auf maratona.it prüfen.",
+      "added": "2026-11-14",
+      "area": "Alpen"
     },
     {
       "id": "race-across-germany-2027",
@@ -405,6 +470,20 @@
       "area": "Alpen"
     },
     {
+      "id": "eiger-ultra-trail-2027",
+      "title": "Eiger Ultra Trail by UTMB",
+      "sport": "trail",
+      "area": "Alpen",
+      "date": "2027-07-14",
+      "endDate": "2027-07-16",
+      "dateStatus": "unbestätigt",
+      "location": "Grindelwald, Berner Oberland, Schweiz",
+      "distance": "15 bis 261 km",
+      "url": "https://www.campus.coach/courses/eiger-ultra-trail-by-utmb-6a75829db5d4958be04f5b4b",
+      "info": "Trail-Festival unter der Eiger-Nordwand mit Strecken vom 15-km-Lauf bis zum 261-km-Ultra; Teil der UTMB World Series.",
+      "added": "2026-11-29"
+    },
+    {
       "id": "gravel-rallye-black-forest-2027",
       "title": "Gravel Rallye Black Forest",
       "sport": "gravel",
@@ -419,17 +498,18 @@
       "added": "2026-11-22"
     },
     {
-      "id": "salzkammergut-trophy-2027",
-      "title": "Salzkammergut Trophy (30. Jubiläum)",
-      "sport": "rad",
+      "id": "alps2x-2027",
+      "title": "Alps2X",
+      "sport": "gravel",
+      "area": "Alpen",
       "date": "2027-07-17",
+      "endDate": "2027-07-24",
       "dateStatus": "bestätigt",
-      "location": "Bad Goisern, Salzkammergut, Österreich",
-      "distance": "MTB-Marathon, mehrere Strecken",
-      "url": "https://www.salzkammergut-trophy.at",
-      "info": "Legendärer, extrem harter MTB-Marathon – 2027 zum 30. Mal. Es gibt auch eine Gravel-Wertung.",
-      "added": "2026-11-14",
-      "area": "Alpen"
+      "location": "Bregenz, Vorarlberg, Österreich",
+      "distance": "ca. 800 km / 18.000 hm (Alps2Go: 450 km)",
+      "url": "https://www.tour-magazin.de/event/tour-transalp/alps2x-neues-gravel-ultra-abenteuer-fuhrt-zweimal-uber-die-alpen/",
+      "info": "Neues unsupportetes Gravel-Ultra zweimal über die Alpen bis zum Comer See und zurück, rund 45 % Schotter. Max. 150 Startplätze, Anmeldung ab 1. Dezember 2026.",
+      "added": "2026-11-22"
     },
     {
       "id": "megamarsch-erfurt-2027",
@@ -445,18 +525,17 @@
       "added": "2026-11-14"
     },
     {
-      "id": "alps2x-2027",
-      "title": "Alps2X",
-      "sport": "gravel",
-      "area": "Alpen",
+      "id": "salzkammergut-trophy-2027",
+      "title": "Salzkammergut Trophy (30. Jubiläum)",
+      "sport": "rad",
       "date": "2027-07-17",
-      "endDate": "2027-07-24",
       "dateStatus": "bestätigt",
-      "location": "Bregenz, Vorarlberg, Österreich",
-      "distance": "ca. 800 km / 18.000 hm (Alps2Go: 450 km)",
-      "url": "https://www.tour-magazin.de/event/tour-transalp/alps2x-neues-gravel-ultra-abenteuer-fuhrt-zweimal-uber-die-alpen/",
-      "info": "Neues unsupportetes Gravel-Ultra zweimal über die Alpen bis zum Comer See und zurück, rund 45 % Schotter. Max. 150 Startplätze, Anmeldung ab 1. Dezember 2026.",
-      "added": "2026-11-22"
+      "location": "Bad Goisern, Salzkammergut, Österreich",
+      "distance": "MTB-Marathon, mehrere Strecken",
+      "url": "https://www.salzkammergut-trophy.at",
+      "info": "Legendärer, extrem harter MTB-Marathon – 2027 zum 30. Mal. Es gibt auch eine Gravel-Wertung.",
+      "added": "2026-11-14",
+      "area": "Alpen"
     },
     {
       "id": "grossglockner-ultratrail-2027",
@@ -526,6 +605,20 @@
       "added": "2026-11-22"
     },
     {
+      "id": "ischgl-ironbike-2027",
+      "title": "Ischgl Ironbike",
+      "sport": "rad",
+      "area": "Alpen",
+      "date": "2027-08-06",
+      "endDate": "2027-08-07",
+      "dateStatus": "bestätigt",
+      "location": "Ischgl, Paznaun, Tirol, Österreich",
+      "distance": "MTB-Marathon + Short Track",
+      "url": "https://www.ischgl.com/en/Events/Top-Events/Ischgl-Ironbike",
+      "info": "Traditionsreicher, sehr steiler MTB-Marathon im Paznaun, 32. Auflage. Anmeldeschluss laut Veranstalter vorhanden, Datum noch nicht genannt.",
+      "added": "2026-11-29"
+    },
+    {
       "id": "transalpine-run-2027",
       "title": "Transalpine Run",
       "sport": "trail",
@@ -539,19 +632,6 @@
       "added": "2026-11-22"
     },
     {
-      "id": "oetztaler-2027",
-      "title": "Ötztaler Radmarathon",
-      "sport": "rad",
-      "date": "2027-08-29",
-      "dateStatus": "bestätigt",
-      "location": "Sölden, Tirol, Österreich",
-      "distance": "227 km / 5.500 hm",
-      "url": "https://www.soelden.com/summer/events/oetztal-cycle-marathon.html",
-      "info": "Der Klassiker über Kühtai, Brenner, Jaufenpass und Timmelsjoch. Startplätze sehr begehrt, meist per Verlosung.",
-      "added": "2026-11-14",
-      "area": "Alpen"
-    },
-    {
       "id": "ironman703-zell-2027",
       "title": "IRONMAN 70.3 Zell am See-Kaprun",
       "sport": "tri",
@@ -561,6 +641,19 @@
       "distance": "Mitteldistanz 1,9 / 90 / 21,1 km",
       "url": "https://www.hdsports.org/running/triathlon-europe",
       "info": "Mitteldistanz vor Bergkulisse am Zeller See.",
+      "added": "2026-11-14",
+      "area": "Alpen"
+    },
+    {
+      "id": "oetztaler-2027",
+      "title": "Ötztaler Radmarathon",
+      "sport": "rad",
+      "date": "2027-08-29",
+      "dateStatus": "bestätigt",
+      "location": "Sölden, Tirol, Österreich",
+      "distance": "227 km / 5.500 hm",
+      "url": "https://www.soelden.com/summer/events/oetztal-cycle-marathon.html",
+      "info": "Der Klassiker über Kühtai, Brenner, Jaufenpass und Timmelsjoch. Startplätze sehr begehrt, meist per Verlosung.",
       "added": "2026-11-14",
       "area": "Alpen"
     },
@@ -577,6 +670,20 @@
       "url": "https://triathlon.org/events/de/2027-world-triathlon-age-group-championships-hamburg",
       "info": "Altersklassen-WM in Hamburg, parallel laufen Open Races über Sprint- und Kurzdistanz für alle. Anmeldung zu den Open Races soll im Herbst 2026 starten.",
       "added": "2026-11-22"
+    },
+    {
+      "id": "wildstrubel-utmb-2027",
+      "title": "Wildstrubel by UTMB",
+      "sport": "trail",
+      "area": "Alpen",
+      "date": "2027-09-09",
+      "endDate": "2027-09-12",
+      "dateStatus": "unbestätigt",
+      "location": "Crans-Montana / Adelboden / Kandersteg, Schweiz",
+      "distance": "mehrere Ultra- und Trail-Distanzen",
+      "url": "https://www2.u-trail.com/dates-de-lutmb-2027-le-silence-radio-de-chamonix-bloque-toute-la-saison-des-traileurs/",
+      "info": "Ab 2027 ein „Major“ der UTMB-Serie mit doppelten Running Stones, Strecken über den Wildstrubel zwischen Wallis und Berner Oberland. Anmeldung ist bereits geöffnet.",
+      "added": "2026-11-29"
     },
     {
       "id": "gravel-ground-2027",
@@ -604,6 +711,33 @@
       "info": "Von Interlaken hinauf zum Eigergletscher – gilt als einer der schönsten Marathons der Welt. 4.000 Startplätze, oft früh ausgebucht.",
       "added": "2026-11-14",
       "area": "Alpen"
+    },
+    {
+      "id": "schwarzwald-ultra-radmarathon-2027",
+      "title": "Schwarzwald Ultra Radmarathon",
+      "sport": "rad",
+      "area": "Deutschland",
+      "date": "2027-09-15",
+      "dateStatus": "offen",
+      "location": "Alpirsbach, Baden-Württemberg, Deutschland",
+      "distance": "85 / 150 / 239 km (bis 4.210 hm)",
+      "url": "https://www.finishers.com/fr/course/schwarzwald-ultra-radmarathon",
+      "info": "Rennrad-Radmarathon durch den Nordschwarzwald mit drei Strecken; Termin bisher nur als „Mitte September“ bekannt.",
+      "added": "2026-11-29"
+    },
+    {
+      "id": "julian-alps-trail-run-2027",
+      "title": "Julian Alps Trail Run by UTMB",
+      "sport": "trail",
+      "area": "Alpen",
+      "date": "2027-09-17",
+      "endDate": "2027-09-19",
+      "dateStatus": "unbestätigt",
+      "location": "Kranjska Gora, Julische Alpen, Slowenien",
+      "distance": "11 bis 122 km",
+      "url": "https://www.campus.coach/en/races/julian-alps-trail-run-by-utmb-6add4a6ecc6649ad1b4636fc",
+      "info": "Trailrunning-Wochenende im Triglav-Gebiet mit sechs Distanzen bis 122 km; slowenischer Stopp der UTMB World Series.",
+      "added": "2026-11-29"
     },
     {
       "id": "berlin-marathon-2027",
