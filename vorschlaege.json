@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-12-06",
   "region": "Deutschland & Alpenregion",
   "items": [
     {
@@ -7,12 +7,12 @@
       "title": "Taunus Ultratrail",
       "sport": "trail",
       "area": "Deutschland",
-      "date": "2027-01-15",
-      "dateStatus": "offen",
-      "location": "Grävenwiesbach, Hessen, Deutschland",
-      "distance": "60 km / 1.000 hm",
-      "url": "https://www.finishers.com/da/e/taunus-ultratrail",
-      "info": "Winter-Ultratrail durch den Hintertaunus, laut Kalender Mitte Januar. Genauen Termin auf taunus-ultratrail.de prüfen.",
+      "date": "2027-01-09",
+      "dateStatus": "unbestätigt",
+      "location": "Niedergladbach (Schlangenbad), Hessen, Deutschland",
+      "distance": "50 oder 70 km (Runden à ca. 20 km)",
+      "url": "https://gotrail.run/de/termine/taunus-ultratrail",
+      "info": "Winter-Ultratrail im Taunus in Runden à ca. 20 km, ohne Streckenposten und weitgehend in Eigenverantwortung. Laut Laufkalender am 9. Januar, Anmeldung über raceresult.",
       "added": "2026-11-22"
     },
     {
@@ -80,6 +80,19 @@
       "url": "https://www.intervals.icu/events/DE/cycling/",
       "info": "Gravel-Event im Harz zum Saisonauftakt; Strecken und Anmeldung beim Veranstalter prüfen.",
       "added": "2026-11-15"
+    },
+    {
+      "id": "leipzig-marathon-2027",
+      "title": "Leipzig Marathon",
+      "sport": "lauf",
+      "area": "Deutschland",
+      "date": "2027-04-18",
+      "dateStatus": "unbestätigt",
+      "location": "Leipzig, Sachsen, Deutschland",
+      "distance": "42,2 km / Halbmarathon / 10 km",
+      "url": "https://www.finishers.com/de/e/leipzig-marathon",
+      "info": "Flacher Frühjahrsmarathon durch die Leipziger Innenstadt und den Auwald, mit Halbmarathon und 10 km. Anmeldung über leipzigmarathon.de.",
+      "added": "2026-12-06"
     },
     {
       "id": "gravel-rallye-rheintal-2027",
@@ -267,6 +280,20 @@
       "added": "2026-11-22"
     },
     {
+      "id": "megamarsch-weserbergland-2027",
+      "title": "Megamarsch Weserbergland",
+      "sport": "wandern",
+      "area": "Deutschland",
+      "date": "2027-06-12",
+      "endDate": "2027-06-13",
+      "dateStatus": "unbestätigt",
+      "location": "Rinteln, Niedersachsen, Deutschland",
+      "distance": "100 km in 24 h",
+      "url": "https://running.life/de/termine/megamarsch-weserbergland",
+      "info": "100 Kilometer in 24 Stunden durchs Weserbergland rund um Rinteln. Termin bisher nur aus einem Laufkalender, Details auf megamarsch.de prüfen.",
+      "added": "2026-12-06"
+    },
+    {
       "id": "ironman-klagenfurt-2027",
       "title": "IRONMAN Kärnten-Klagenfurt",
       "sport": "tri",
@@ -345,6 +372,19 @@
       "info": "Das Rennrad-Etappenrennen für Hobbysportler läuft ab 2027 unter neuem Namen MYTRANSALP, gleicher Organisator, Anmeldung bereits offen.",
       "added": "2026-11-14",
       "area": "Alpen"
+    },
+    {
+      "id": "sportful-dolomiti-race-2027",
+      "title": "Sportful Dolomiti Race",
+      "sport": "rad",
+      "area": "Alpen",
+      "date": "2027-06-20",
+      "dateStatus": "unbestätigt",
+      "location": "Feltre, Venetien, Italien",
+      "distance": "204 km / 4.900 hm oder 125 km / 2.600 hm",
+      "url": "https://www.tour-magazin.de/event/jedermann-rennen/anmeldung-fur-sportful-dolomiti-race-2027-gestartet/",
+      "info": "Granfondo-Klassiker mit sechs Bergwertungen in den Belluneser Dolomiten. Anmeldung ist offen, die ersten 1.000 Anmeldungen bekommen vordere Startblöcke; ärztliches Attest nötig.",
+      "added": "2026-12-06"
     },
     {
       "id": "lavaredo-ultra-trail-2027",
@@ -536,6 +576,20 @@
       "info": "Legendärer, extrem harter MTB-Marathon – 2027 zum 30. Mal. Es gibt auch eine Gravel-Wertung.",
       "added": "2026-11-14",
       "area": "Alpen"
+    },
+    {
+      "id": "giro-delle-dolomiti-2027",
+      "title": "Giro delle Dolomiti (50. Ausgabe)",
+      "sport": "rad",
+      "area": "Alpen",
+      "date": "2027-07-19",
+      "endDate": "2027-07-23",
+      "dateStatus": "unbestätigt",
+      "location": "Bozen, Südtirol, Italien",
+      "distance": "5 Etappen, ca. 540 km / 14.000 hm",
+      "url": "https://www.tour-magazin.de/giro-delle-dolomiti-2027-anmeldung-zur-jubilaeumsausgabe-gestartet/",
+      "info": "Jubiläums-Etappenrennen für Jedermann mit Zeitfahrabschnitten u. a. aufs Stilfser Joch und zur Seiser Alm; einzelne Etappen buchbar. Max. 400 Starter, der Frühbucherpreis gilt bis 31.12.2026.",
+      "added": "2026-12-06"
     },
     {
       "id": "grossglockner-ultratrail-2027",
