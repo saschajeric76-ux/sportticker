@@ -193,6 +193,37 @@ a.link{font-size:13px;color:var(--accent);text-decoration:none;font-weight:600;m
 .addrow input{flex:1;border:0;border-radius:12px;padding:11px;background:var(--card);box-shadow:0 0 0 1px var(--line) inset;font-size:16px}
 .tpl-item{display:flex;align-items:center;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px}
 .tpl-item button{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}
+/* Training */
+:root{--zA:#7d86c8;--zB:#3e9a5a;--zC:#d9a90f;--zD:#ec7b2c;--zE:#d63b3b}
+.chart{background:var(--card);border-radius:var(--radius);padding:10px 8px 6px;box-shadow:0 1px 0 var(--line);margin-bottom:8px}
+.chart svg{display:block;width:100%;height:auto;color:var(--text)}
+.chart .tk{font-size:11px;fill:var(--muted)}
+.chart .lbl{fill:var(--text)}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .lab{stroke:var(--text);stroke-width:2.5}
+.chart .labold{stroke:var(--muted);stroke-width:1.5;opacity:.6}
+.chart .labpt,.chart .labdot{fill:var(--text)} .chart .labdotold{fill:var(--muted)}
+.chart .actpt{fill:var(--accent);stroke:var(--card);stroke-width:1.5}
+.chart .refl{stroke:var(--text);stroke-dasharray:4 4;opacity:.5}
+.chart .trend{stroke:var(--accent);stroke-width:2.5;opacity:.55}
+.chart .cl{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);padding:4px 6px}
+.chart .cl i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.chart .cl i.lk{background:var(--text)} .chart .cl i.lko{background:var(--muted);opacity:.6}
+.chart .cl i.dotc{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.chart .cs{font-size:13px;color:var(--muted);margin:4px 6px 8px}
+.chart .cs b{color:var(--text)}
+.zpill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;color:#fff;margin-top:4px}
+.zcard{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;border-left:6px solid;box-shadow:0 1px 0 var(--line)}
+.zcard .zl{font-size:24px;font-weight:800;width:22px;text-align:center}
+.zcard .grow{flex:1;min-width:0} .zcard .s{font-size:13px;color:var(--muted)}
+.zcard .zv{text-align:right;white-space:nowrap} .zcard .zv b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.zcard .zv span{font-size:12px;color:var(--muted)}
+.zcard.hit{box-shadow:0 0 0 2px var(--text) inset}
+.zdist{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-bottom:8px}
+.zrow{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:14px} .zrow>span:not(.zpill){flex:1} .zrow .zpill{margin:0;flex:none;min-width:28px;text-align:center}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin-top:10px}
+.tgrid div{font-size:12px;color:var(--muted)} .tgrid b{display:block;font-size:17px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tgrid b span{font-size:12px;font-weight:600} .up{color:var(--reg)} .down{color:var(--hol)}
 </style>
 </head>
 <body>
@@ -395,7 +426,8 @@ const UI = {
   filter: "all",
   calMonth: (()=>{ const d=new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })(),
   calSel: todayStr(),
-  feeYear: new Date().getFullYear()
+  feeYear: new Date().getFullYear(),
+  trView: "over", trSport: "rad", zSport: "rad", zHf: ""
 };
 
 const sorted = () => [...STORE.events].sort((a,b)=> (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
@@ -464,6 +496,358 @@ function chipsHTML(){
 function bindChips(root){
   root.querySelectorAll(".chip[data-f]").forEach(b => b.onclick = () => { UI.filter = b.dataset.f; render(); });
 }
+
+/* ---------- Training & Leistungsdiagnostik ----------
+   Labortests (Spiroergometrie) + selbst eingetragene Aktivitäten.
+   Gespeichert auf diesem Gerät, in der Sicherung enthalten. */
+const TR_KEY = "sportticker.training.v1";
+const TR_Z = [["A","Kompensation","Regeneration, ganz locker","--zA"],["B","Extensive Ausdauer","Grundlage, Fettstoffwechsel, lange Einheiten","--zB"],
+  ["C","Intensive Ausdauer","Grundlage ausbauen, zügig aber kontrolliert","--zC"],["D","Entwicklungsbereich","Schwellenintervalle, Wettkampftempo","--zD"],
+  ["E","Spitzenbereich","Kurze harte Intervalle über der Schwelle","--zE"]];
+const TR = {
+  data:null, lastW:0,
+  load(){
+    try{ this.data = JSON.parse(localStorage.getItem(TR_KEY)); }catch{}
+    if(!this.data || typeof this.data!=="object") this.data = {tests:[], acts:[]};
+    if(!Array.isArray(this.data.tests)) this.data.tests = [];
+    if(!Array.isArray(this.data.acts)) this.data.acts = [];
+  },
+  save(){ try{ localStorage.setItem(TR_KEY, JSON.stringify(this.data)); }catch{ toast("Speichern fehlgeschlagen – bitte Sicherung erstellen."); } },
+  tests(){ return [...this.data.tests].sort((a,b)=>a.datum.localeCompare(b.datum)); },
+  latest(){ return this.tests().at(-1); },
+  acts(){ return [...this.data.acts].sort((a,b)=>b.date.localeCompare(a.date)); }
+};
+TR.load();
+const isBike = s => s==="rad" || s==="gravel";
+const isRun = s => s==="lauf" || s==="trail";
+const trOff = s => isRun(s) ? 10 : 0;   // laut Bericht: Laufen +10 Schläge
+const de = (v,n=0) => Number(v).toLocaleString("de-DE",{minimumFractionDigits:n, maximumFractionDigits:n});
+const actEF = a => isBike(a.sport) ? (a.watt && a.hf ? a.watt/a.hf : null)
+  : (isRun(a.sport) && a.km && a.dur && a.hf ? (a.km*1000/(a.dur/60))/a.hf : null);
+const parseDur = s => { const p = String(s||"").trim().split(/[:.,]/).filter(x=>x!=="").map(Number);
+  if(!p.length || p.some(x=>isNaN(x)||x<0)) return null;
+  return p.length===1 ? p[0]*60 : p.length===2 ? p[0]*3600+p[1]*60 : p.length===3 ? p[0]*3600+p[1]*60+p[2] : null; };
+const fmtDur = sec => { const tm = Math.round(sec/60); return Math.floor(tm/60)+":"+pad(tm%60)+" h"; };
+const num = v => { const x = parseFloat(String(v??"").replace(",",".")); return isFinite(x) ? x : null; };
+function zoneIdx(hf, sport){ if(!TR.latest()) return null; const b = TR.latest().hfB.map(x=>x+trOff(sport)); return hf<b[0]?0:hf<b[1]?1:hf<b[2]?2:hf<b[3]?3:4; }
+const zpill = i => `<span class="zpill" style="background:var(${TR_Z[i][3]})">${TR_Z[i][0]}</span>`;
+function labWatt(hf, t){
+  const l = [...(t.lak||[])].sort((a,b)=>a[1]-b[1]); if(l.length<2) return null;
+  let i = 1; while(i<l.length-1 && l[i][1]<hf) i++;
+  const a = l[i-1], c = l[i]; return a[0] + (hf-a[1])*(c[0]-a[0])/((c[1]-a[1])||1);
+}
+const median = a => { const s = [...a].sort((x,y)=>x-y), m = s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
+const svgT = (x,y,txt,o="") => `<text x="${x}" y="${y}" ${o}>${txt}</text>`;
+
+const trSetup = () => `<div class="sugg-teaser" id="trNewTest"><span class="big">🧪</span><div style="flex:1"><b>Leistungsakte einrichten</b>
+  <span class="sub">Trag die Werte aus deiner Leistungsdiagnostik ein – von Hand oder mit Claude aus dem PDF-Bericht. Daraus entstehen deine Zonen und die Laborlinie.</span></div><span style="font-size:20px;color:var(--muted)">›</span></div>`;
+
+/* Fortschritt */
+function trOverHTML(W){
+  const t = TR.latest(), acts = TR.acts();
+  if(!t) return trSetup() + `<h2>Effizienz im Verlauf</h2>
+    <div class="seg" style="margin-bottom:8px"><button data-ts="rad" class="${UI.trSport==="rad"?"on reg":""}">🚴 Rad</button><button data-ts="lauf" class="${UI.trSport==="lauf"?"on reg":""}">🏃 Laufen</button></div>
+    ${trEF(W, UI.trSport)}<div class="actions" style="margin-top:14px"><button class="btn primary" id="trNewAct">+ Aktivität eintragen</button></div>`;
+  const last28 = acts.filter(a=>daysUntil(a.date)>=-27 && daysUntil(a.date)<=0);
+  const sp = UI.trSport;
+  return `
+    <div class="stats">
+      <div class="stat"><b>${de(t.vo2kg)}</b><span>VO₂max ml/kg</span></div>
+      <div class="stat"><b>${t.vt2.p} W</b><span>Schwelle · HF ${t.vt2.hf}</span></div>
+      <div class="stat"><b>${last28.length}</b><span>Einheiten 28 Tage</span></div>
+    </div>
+    <h2>Leistung zu Puls</h2>
+    ${trScatter(W)}
+    <h2>Effizienz im Verlauf</h2>
+    <div class="seg" style="margin-bottom:8px"><button data-ts="rad" class="${sp==="rad"?"on reg":""}">🚴 Rad</button><button data-ts="lauf" class="${sp==="lauf"?"on reg":""}">🏃 Laufen</button></div>
+    ${trEF(W, sp)}
+    <h2>Zonen der letzten 28 Tage</h2>
+    ${trZoneDist(last28)}
+    <div class="actions" style="margin-top:14px"><button class="btn primary" id="trNewAct">+ Aktivität eintragen</button></div>`;
+}
+function trScatter(W){
+  const H = Math.round(W*0.68), L = 40, R = 12, T = 16, B = 30;
+  const t = TR.latest(), tests = TR.tests().filter(x=>x.lak && x.lak.length);
+  const acts = TR.acts().filter(a=>isBike(a.sport) && a.watt && a.hf);
+  const hs = [...tests.flatMap(x=>x.lak.map(l=>l[1])), ...acts.map(a=>a.hf)];
+  const ps = [...tests.flatMap(x=>x.lak.map(l=>l[0])), ...acts.map(a=>a.watt)];
+  if(!hs.length) return `<div class="empty" style="padding:16px">Keine Daten.</div>`;
+  const x0 = Math.floor((Math.min(...hs)-6)/10)*10, x1 = Math.ceil((Math.max(...hs)+6)/10)*10;
+  const st = (Math.max(...ps)-Math.min(...ps))>250 ? 100 : 50;
+  const y0 = Math.max(0, Math.floor((Math.min(...ps)-25)/st)*st), y1 = Math.ceil((Math.max(...ps)+25)/st)*st;
+  const X = v => L+(v-x0)/(x1-x0)*(W-L-R), Y = v => T+(1-(v-y0)/(y1-y0))*(H-T-B);
+  const bb = [x0, ...t.hfB, x1];
+  let g = "";
+  TR_Z.forEach((z,i)=>{ const a = X(Math.max(x0,Math.min(x1,bb[i]))), c = X(Math.max(x0,Math.min(x1,bb[i+1]))); if(c<=a) return;
+    g += `<rect x="${a}" y="${T}" width="${c-a}" height="${H-T-B}" style="fill:var(${z[3]})" opacity=".14"/>`
+      + (c-a>16 ? svgT((a+c)/2, T+13, z[0], `text-anchor="middle" font-size="11" font-weight="700" style="fill:var(${z[3]})"`) : ""); });
+  for(let v=y0; v<=y1; v+=st) g += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/>` + svgT(L-6, Y(v)+4, v, `text-anchor="end" class="tk"`);
+  const xs = W<420 ? 20 : 10;
+  for(let v=Math.ceil(x0/xs)*xs; v<=x1; v+=xs) g += svgT(X(v), H-12, v, `text-anchor="middle" class="tk"`);
+  g += svgT(W-R, H-1, "Herzfrequenz", `text-anchor="end" class="tk"`) + svgT(L, T-4, "Watt", `class="tk"`);
+  tests.forEach(x=>{ const last = x===t, l = [...x.lak].sort((a,b)=>a[1]-b[1]);
+    g += `<path d="${l.map((p,j)=>(j?"L":"M")+X(p[1])+" "+Y(p[0])).join("")}" fill="none" class="${last?"lab":"labold"}"/>`;
+    if(last) g += l.map(p=>`<rect x="${X(p[1])-3.5}" y="${Y(p[0])-3.5}" width="7" height="7" class="labpt"/>`).join(""); });
+  const sorted = [...acts].sort((a,b)=>a.date.localeCompare(b.date));
+  sorted.forEach((a,i)=>{ const age = -daysUntil(a.date), op = Math.max(.25, 1-age/120), newest = i===sorted.length-1;
+    g += `<circle cx="${X(a.hf)}" cy="${Y(a.watt)}" r="${newest?6:5}" class="actpt" opacity="${op}" ${newest?'stroke-width="2.5"':""}/>`; });
+  // Einordnung
+  let msg = "Trag Radeinheiten mit Ø-Leistung und Ø-Puls ein. Jede Einheit wird hier ein Punkt.";
+  const recent = acts.filter(a=>daysUntil(a.date)>=-41);
+  if(recent.length){
+    const d = recent.map(a=>{ const p = labWatt(a.hf, t); return p ? (a.watt-p)/p*100 : null; }).filter(v=>v!=null);
+    if(d.length){ const m = median(d);
+      msg = `Deine Radeinheiten der letzten 6 Wochen liegen im Mittel <b>${de(Math.abs(m))} % ${m>=0?"über":"unter"}</b> der Laborlinie (${d.length} Einheit${d.length===1?"":"en"}).`; }
+  }
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Leistung über Herzfrequenz">${g}</svg>
+    <div class="cl"><span><i class="lk"></i>Labortest ${fmtShort(t.datum)}</span>${tests.length>1?`<span><i class="lko"></i>frühere Tests</span>`:""}<span><i class="dotc"></i>Radeinheiten (blasser = älter)</span></div>
+    <p class="cs">${msg}</p>
+    <p class="cs">So liest du es: Punkte <b>über</b> der Linie bedeuten mehr Watt bei gleichem Puls als im Test. Wandern deine Punkte mit der Zeit nach oben, wirst du fitter. Ausfahrten draußen liegen wegen Rollphasen und Pulsdrift meist etwas darunter – entscheidend ist der Trend.</p></div>`;
+}
+function trEF(W, sp){
+  const H = Math.round(W*0.5), L = 42, R = 14, T = 16, B = 26;
+  const acts = TR.acts().filter(a=>(sp==="rad" ? isBike(a.sport) : isRun(a.sport)) && actEF(a)).sort((a,b)=>a.date.localeCompare(b.date));
+  const unit = sp==="rad" ? "Watt pro Herzschlag" : "Meter pro Herzschlag";
+  const lt = TR.latest(), ref = sp==="rad" && lt ? lt.vt1.p/lt.vt1.hf : null;
+  if(!acts.length) return `<div class="chart"><p class="cs" style="padding:18px 6px">Noch keine ${sp==="rad"?"Radeinheiten mit Leistung und Puls":"Läufe mit Distanz, Dauer und Puls"}. Effizienz = ${sp==="rad"?"Ø Watt ÷ Ø Puls":"Tempo in m/min ÷ Ø Puls"}. Steigt sie, leistest du bei gleichem Puls mehr.</p></div>`;
+  const xs = acts.map(a=>parse(a.date).getTime()), ys = acts.map(actEF);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); if(x0===x1){ x0 -= 864e5*14; x1 += 864e5*14; }
+  const all = ref ? [...ys, ref] : ys;
+  let y0 = Math.min(...all), y1 = Math.max(...all), p = (y1-y0)*.2 || y1*.08; y0 -= p; y1 += p;
+  const X = v => L+(v-x0)/(x1-x0)*(W-L-R), Y = v => T+(1-(v-y0)/(y1-y0))*(H-T-B);
+  let g = "";
+  for(let i=0;i<=3;i++){ const v = y0+(y1-y0)*i/3; g += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/>` + svgT(L-6, Y(v)+4, de(v,2), `text-anchor="end" class="tk"`); }
+  if(ref) g += `<line x1="${L}" x2="${W-R}" y1="${Y(ref)}" y2="${Y(ref)}" class="refl"/>` + svgT(W-R, Y(ref)-5, "Labor an VT1: "+de(ref,2), `text-anchor="end" class="tk"`);
+  const roll = ys.map((_,i)=>{ const s = ys.slice(Math.max(0,i-4), i+1); return s.reduce((a,b)=>a+b,0)/s.length; });
+  if(acts.length>1) g += `<path d="${roll.map((v,i)=>(i?"L":"M")+X(xs[i])+" "+Y(v)).join("")}" fill="none" class="trend"/>`;
+  g += ys.map((v,i)=>`<circle cx="${X(xs[i])}" cy="${Y(v)}" r="4.5" class="actpt"/>`).join("");
+  g += svgT(X(xs[0]), H-6, fmtShort(acts[0].date), `text-anchor="${acts.length>1?"start":"middle"}" class="tk"`);
+  if(acts.length>1) g += svgT(X(xs.at(-1)), H-6, fmtShort(acts.at(-1).date), `text-anchor="end" class="tk"`);
+  const inR = (a,from,to) => { const d = daysUntil(a.date); return d<=from && d>to; };
+  const now = acts.filter(a=>inR(a,0,-28)).map(actEF), before = acts.filter(a=>inR(a,-28,-56)).map(actEF);
+  const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
+  let msg = `Linie = gleitender Schnitt der letzten 5 Einheiten.`;
+  if(now.length>=2 && before.length>=2){ const c = (avg(now)-avg(before))/avg(before)*100;
+    msg = `Letzte 4 Wochen gegenüber den 4 Wochen davor: <b>${c>=0?"+":"−"}${de(Math.abs(c),1)} %</b> ${unit}. ` + msg; }
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Effizienz im Zeitverlauf">${g}</svg>
+    <p class="cs">${unit} (${sp==="rad"?"Ø Watt ÷ Ø Puls":"Tempo ÷ Ø Puls"}). ${msg} Vergleiche am besten ähnliche Einheiten, z. B. lockere Grundlagenrunden.</p></div>`;
+}
+function trZoneDist(list){
+  const sec = [0,0,0,0,0]; let tot = 0;
+  if(!TR.latest()) return "";
+  list.filter(a=>a.hf && a.dur).forEach(a=>{ sec[zoneIdx(a.hf,a.sport)] += a.dur; tot += a.dur; });
+  if(!tot) return `<div class="info" style="color:var(--muted)">Noch keine Einheiten mit Dauer und Puls in den letzten 28 Tagen.</div>`;
+  return `<div class="info"><div class="zdist">${sec.map((s,i)=>s?`<i style="width:${s/tot*100}%;background:var(${TR_Z[i][3]})"></i>`:"").join("")}</div>
+    ${sec.map((s,i)=>s?`<div class="zrow">${zpill(i)}<span>${TR_Z[i][1]}</span><b>${fmtDur(s)}</b></div>`:"").join("")}
+    <p class="hint" style="margin:8px 0 0">Zugeordnet nach dem Ø-Puls jeder Einheit – eine grobe Übersicht, keine Zeit-in-Zone-Messung.</p></div>`;
+}
+
+/* Aktivitäten */
+function trActsHTML(){
+  const acts = TR.acts();
+  return `<div class="actions" style="margin-bottom:6px"><button class="btn primary" id="trNewAct">+ Aktivität eintragen</button></div>
+    ${acts.length ? acts.map(a=>{ const ef = actEF(a), z = a.hf ? zoneIdx(a.hf,a.sport) : null;
+      const sub = [fmtShort(a.date)+" "+a.date.slice(0,4), a.dur?fmtDur(a.dur):"", a.km?de(a.km,1)+" km":"", a.hm?de(a.hm)+" hm":""].filter(Boolean).join(" · ");
+      const big = [a.watt?a.watt+" W":"", a.hf?"♥ "+a.hf:""].filter(Boolean).join(" · ");
+      return `<div class="lrow" data-act="${esc(a.id)}"><div class="grow"><div class="t">${sportOf(a.sport).ic} ${esc(a.title || sportOf(a.sport).name)}</div>
+        <div class="s">${sub}${ef?` · Effizienz ${de(ef,2)}`:""}</div></div>
+        <div style="text-align:right"><div class="big" style="font-size:16px">${big||"–"}</div>${z!=null?zpill(z):""}</div></div>`; }).join("")
+      : `<div class="empty"><div class="big">📈</div><p><b>Noch keine Aktivitäten.</b></p><p>Trag nach jeder Einheit Dauer, Ø-Puls und – beim Radfahren – Ø-Leistung ein. Die Werte findest du in Garmin Connect, Strava oder auf deinem Radcomputer.</p></div>`}`;
+}
+function openActEditor(a){
+  const isNew = !a;
+  const e = a ? {...a} : {id:"a"+Date.now().toString(36), date:todayStr(), sport:"rad", title:"", dur:null, km:null, hm:null, watt:null, hf:null, hfmax:null, rpe:"", notes:""};
+  const v = x => x==null ? "" : String(x).replace(".",",");
+  $("#sheetInner").innerHTML = `
+    <div class="grab"></div>
+    <div class="sheet-head"><button class="btn small" id="aCancel">Abbrechen</button><h3>${isNew?"Neue Aktivität":"Aktivität"}</h3><button class="btn small primary" id="aSave">Sichern</button></div>
+    <div class="two">
+      <label class="field"><span>Datum</span><input type="date" id="a_date" value="${esc(e.date)}"></label>
+      <label class="field"><span>Sportart</span><select id="a_sport">${SPORTS.map(s=>`<option value="${s.id}" ${e.sport===s.id?"selected":""}>${s.ic} ${s.name}</option>`).join("")}</select></label>
+    </div>
+    <label class="field"><span>Bezeichnung (optional)</span><input id="a_title" value="${esc(e.title)}" placeholder="z. B. Grundlage Pfälzerwald"></label>
+    <div class="two">
+      <label class="field"><span>Dauer (h:mm)</span><input id="a_dur" inputmode="decimal" value="${e.dur?fmtDur(e.dur).replace(" h",""):""}" placeholder="z. B. 2:15"></label>
+      <label class="field"><span>Distanz (km)</span><input id="a_km" inputmode="decimal" value="${esc(v(e.km))}" placeholder="z. B. 62,5"></label>
+    </div>
+    <div class="two">
+      <label class="field"><span>Ø Leistung (Watt)</span><input id="a_watt" inputmode="numeric" value="${esc(v(e.watt))}" placeholder="nur Rad"></label>
+      <label class="field"><span>Ø Herzfrequenz</span><input id="a_hf" inputmode="numeric" value="${esc(v(e.hf))}" placeholder="z. B. 118"></label>
+    </div>
+    <div class="two">
+      <label class="field"><span>Max. Herzfrequenz</span><input id="a_hfmax" inputmode="numeric" value="${esc(v(e.hfmax))}" placeholder="optional"></label>
+      <label class="field"><span>Höhenmeter</span><input id="a_hm" inputmode="numeric" value="${esc(v(e.hm))}" placeholder="optional"></label>
+    </div>
+    <label class="field"><span>Gefühlte Anstrengung</span><select id="a_rpe"><option value="">–</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${+e.rpe===n?"selected":""}>${n}</option>`).join("")}</select></label>
+    <div class="hint">1 = ganz locker, 10 = maximal.</div>
+    <label class="field"><span>Notiz</span><textarea id="a_notes" placeholder="Wetter, Strecke, Indoor/Outdoor …">${esc(e.notes)}</textarea></label>
+    <div class="hint">Tipp: Für den Vergleich mit dem Labortest eignen sich gleichmäßige Einheiten ohne viele Pausen am besten.</div>
+    ${!isNew ? `<div class="actions" style="margin-top:10px"><button class="btn danger" id="aDel">Löschen</button></div><div id="aDelC"></div>` : ""}`;
+  $("#aCancel").onclick = closeEditor;
+  $("#aSave").onclick = () => {
+    const d = $("#a_dur").value.trim(), dur = d ? parseDur(d) : null;
+    if(d && dur==null) return toast("Dauer bitte als h:mm eingeben, z. B. 1:45");
+    const r = {...e, date:$("#a_date").value, sport:$("#a_sport").value, title:$("#a_title").value.trim(), dur,
+      km:num($("#a_km").value), watt:num($("#a_watt").value), hf:num($("#a_hf").value), hfmax:num($("#a_hfmax").value), hm:num($("#a_hm").value),
+      rpe:$("#a_rpe").value, notes:$("#a_notes").value.trim(), updated:Date.now()};
+    if(!r.date) return toast("Bitte ein Datum wählen.");
+    if(!r.dur && !r.hf && !r.watt && !r.km) return toast("Bitte mindestens Dauer, Puls, Leistung oder Distanz eintragen.");
+    if(r.hf && (r.hf<40 || r.hf>230)) return toast("Der Puls sieht ungewöhnlich aus – bitte prüfen.");
+    const i = TR.data.acts.findIndex(x=>x.id===r.id); if(i>=0) TR.data.acts[i] = r; else TR.data.acts.push(r);
+    TR.save(); closeEditor(); render(); toast("Gespeichert");
+  };
+  const del = $("#aDel"); if(del) del.onclick = () => {
+    $("#aDelC").innerHTML = `<div class="info" style="margin-top:10px">Wirklich löschen?<div class="actions"><button class="btn small" id="aNo">Nein</button><button class="btn small danger" id="aYes">Ja, löschen</button></div></div>`;
+    $("#aNo").onclick = () => $("#aDelC").innerHTML = "";
+    $("#aYes").onclick = () => { TR.data.acts = TR.data.acts.filter(x=>x.id!==e.id); TR.save(); closeEditor(); render(); toast("Gelöscht"); };
+  };
+  $("#backdrop").classList.add("open"); $("#sheet").classList.add("open");
+}
+
+/* Zonen */
+function trZonesHTML(){
+  if(!TR.latest()) return trSetup();
+  const t = TR.latest(), run = UI.zSport==="lauf", o = run ? 10 : 0, b = t.hfB.map(x=>x+o), w = t.wB;
+  const hr = [[null,b[0]],[b[0],b[1]],[b[1],b[2]],[b[2],b[3]-1],[b[3],null]], wr = [[null,w[0]],[w[0],w[1]],[w[1],w[2]],[w[2],w[3]],[w[3],null]];
+  const rt = (r,u) => r[0]==null ? "unter "+r[1]+u : r[1]==null ? "über "+r[0]+u : r[0]+"–"+r[1]+u;
+  return `<div class="seg" style="margin-bottom:8px"><button data-zs="rad" class="${!run?"on reg":""}">🚴 Rad</button><button data-zs="lauf" class="${run?"on reg":""}">🏃 Laufen</button></div>
+    <div class="hint" style="margin:0 2px 10px">${run ? "Laufen: Rad-Werte +10 Schläge, wie im Bericht empfohlen. Watt gelten nur fürs Rad." : "Aus dem Labortest vom "+fmtShort(t.datum)+" "+t.datum.slice(0,4)+"."}</div>
+    ${TR_Z.map((z,i)=>`<div class="zcard" data-z="${i}" style="border-color:var(${z[3]})"><span class="zl" style="color:var(${z[3]})">${z[0]}</span>
+      <div class="grow"><b>${z[1]}</b><div class="s">${z[2]}</div></div>
+      <div class="zv"><b>${rt(hr[i],"")}</b><span>${run?"Puls":rt(wr[i]," W")}</span></div></div>`).join("")}
+    <div class="info" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+      <label for="zHf">Welche Zone ist mein Puls?</label>
+      <input id="zHf" inputmode="numeric" placeholder="HF" style="width:90px;border:0;border-radius:10px;padding:10px;background:var(--bg);box-shadow:0 0 0 1px var(--line) inset;font-size:16px">
+      <b id="zRes"></b></div>`;
+}
+function trZoneHit(){
+  const v = +($("#zHf")||{}).value, res = $("#zRes"); if(!res) return;
+  document.querySelectorAll(".zcard").forEach(c=>c.classList.remove("hit"));
+  if(!v){ res.textContent = ""; return; }
+  const i = zoneIdx(v, UI.zSport==="lauf" ? "lauf" : "rad");
+  res.textContent = "Zone "+TR_Z[i][0]+" – "+TR_Z[i][1]; res.style.color = `var(${TR_Z[i][3]})`;
+  document.querySelector(`.zcard[data-z="${i}"]`).classList.add("hit");
+}
+
+/* Labortests */
+function trTestsHTML(W){
+  const ts = TR.tests().reverse();
+  if(!ts.length) return trSetup();
+  return `<h2>Laktatkurve über Leistung</h2>${trLactate(W)}
+    <h2>Deine Tests</h2>
+    ${ts.map((t,i)=>{ const p = ts[i+1];
+      const dl = (a,b,n=0) => p ? ` <span class="${a-b>=0?"up":"down"}">${a-b>=0?"+":"−"}${de(Math.abs(a-b),n)}</span>` : "";
+      return `<div class="info" data-test="${esc(t.id)}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><b>${fmtLong(t.datum)}</b><span class="sub">›</span></div>
+      <div class="sub">${esc(t.ort||"Labortest")} · ${de(t.gewicht,1)} kg</div>
+      <div class="tgrid">
+        <div>VO₂max<b>${de(t.vo2kg,1)}${dl(t.vo2kg,p&&p.vo2kg,1)}</b><span>ml/min/kg</span></div>
+        <div>VT1<b>${t.vt1.p} W${dl(t.vt1.p,p&&p.vt1.p)}</b><span>HF ${t.vt1.hf}</span></div>
+        <div>VT2<b>${t.vt2.p} W${dl(t.vt2.p,p&&p.vt2.p)}</b><span>HF ${t.vt2.hf}</span></div>
+        <div>W/kg an VT2<b>${de(t.vt2.p/t.gewicht,2)}${dl(t.vt2.p/t.gewicht,p&&p.vt2.p/p.gewicht,2)}</b><span>&nbsp;</span></div>
+        <div>Pmax<b>${t.pmax} W${dl(t.pmax,p&&p.pmax)}</b><span>HF ${t.hfmax}</span></div>
+        <div>VO₂max<b>${de(t.vo2max,2)}</b><span>L/min</span></div>
+      </div></div>`; }).join("")}
+    <div class="actions" style="margin-top:6px"><button class="btn primary" id="trNewTest">+ Neuen Labortest eintragen</button></div>`;
+}
+function trLactate(W){
+  const H = Math.round(W*0.62), L = 34, R = 12, T = 22, B = 28;
+  const t = TR.latest(), ts = TR.tests().filter(x=>x.lak && x.lak.length), all = ts.flatMap(x=>x.lak);
+  if(!all.length) return `<div class="info" style="color:var(--muted)">Keine Laktatwerte gespeichert.</div>`;
+  const xa = Math.max(50, Math.min(...all.map(a=>a[0]))-25), xb = Math.max(...all.map(a=>a[0]), t.vt2.p)+25, yb = Math.max(10, Math.ceil(Math.max(...all.map(a=>a[2]))+1));
+  const X = v => L+(v-xa)/(xb-xa)*(W-L-R), Y = v => T+(1-v/yb)*(H-T-B);
+  const wb = [xa, ...t.wB, xb]; let g = "";
+  TR_Z.forEach((z,i)=>{ const a = X(Math.max(xa,wb[i])), c = X(Math.min(xb,wb[i+1])); if(c<=a) return;
+    g += `<rect x="${a}" y="${T}" width="${c-a}" height="${H-T-B}" style="fill:var(${z[3]})" opacity=".14"/>` + (c-a>16 ? svgT((a+c)/2, H-B-6, z[0], `text-anchor="middle" font-size="11" font-weight="700" style="fill:var(${z[3]})"`) : ""); });
+  for(let v=0; v<=yb; v+=2) g += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/>` + svgT(L-6, Y(v)+4, v, `text-anchor="end" class="tk"`);
+  const st = W<420 ? 50 : 25;
+  for(let v=Math.ceil(xa/st)*st; v<=xb; v+=st) g += svgT(X(v), H-10, v, `text-anchor="middle" class="tk"`);
+  g += svgT(L, T-8, "Laktat mmol/l", `class="tk"`) + svgT(W-R, H-0, "Watt", `text-anchor="end" class="tk"`);
+  [["VT1",t.vt1.p,-1],["VT2",t.vt2.p,1]].forEach(([n,p,s])=>{ const x = X(p);
+    g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" class="refl"/>` + svgT(x+s*5, T+14, n+" "+p+" W", `text-anchor="${s<0?"end":"start"}" font-size="12" font-weight="600" class="lbl"`); });
+  ts.forEach(x=>{ const last = x===t;
+    g += `<path d="${x.lak.map((a,j)=>(j?"L":"M")+X(a[0])+" "+Y(a[2])).join("")}" fill="none" class="${last?"lab":"labold"}"/>`
+      + x.lak.map(a=>`<circle cx="${X(a[0])}" cy="${Y(a[2])}" r="${last?4:3}" class="${last?"labdot":"labdotold"}"/>`).join(""); });
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Laktatkurve">${g}</svg>
+    <div class="cl"><span><i class="lk"></i>${fmtShort(t.datum)} ${t.datum.slice(0,4)}</span>${ts.length>1?`<span><i class="lko"></i>frühere Tests</span>`:""}</div>
+    <p class="cs">Rutscht die Kurve beim nächsten Test nach rechts, schaffst du bei gleichem Laktat mehr Watt.</p></div>`;
+}
+function openTestEditor(t){
+  const isNew = !t, x = t || {};
+  const f = (id, label, val, ph="") => `<label class="field"><span>${label}</span><input id="${id}" inputmode="decimal" value="${val==null?"":esc(String(val).replace(".",","))}" placeholder="${ph}"></label>`;
+  $("#sheetInner").innerHTML = `
+    <div class="grab"></div>
+    <div class="sheet-head"><button class="btn small" id="tCancel">Abbrechen</button><h3>${isNew?"Neuer Labortest":"Labortest"}</h3><button class="btn small primary" id="tSave">Sichern</button></div>
+    ${isNew ? `<div class="ai-box">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="tAi">🤖 Bericht mit Claude auslesen</button><span class="pill beta">Beta</span></div>
+      <div class="step" id="tAiHint">Claude öffnet sich mit einer fertigen Anfrage. Dort deinen PDF-Bericht anhängen und absenden. Die Antwort (Block mit „LEISTUNGSAKTE“) kopieren und hier einfügen:</div>
+      <textarea id="tAiText" placeholder="Antwort von Claude hier einfügen …"></textarea>
+      <div class="actions" style="margin-top:6px"><button class="btn small" id="tAiApply">Übernehmen</button></div></div>` : ""}
+    <div class="two"><label class="field"><span>Testdatum</span><input type="date" id="t_datum" value="${esc(x.datum||todayStr())}"></label>
+      <label class="field"><span>Ort / Anbieter</span><input id="t_ort" value="${esc(x.ort||"")}" placeholder="z. B. Sportmedizin Musterstadt"></label></div>
+    <div class="two">${f("t_gew","Gewicht (kg)",x.gewicht)}${f("t_vo2","VO₂max (L/min)",x.vo2max)}</div>
+    <div class="two">${f("t_vo2kg","VO₂max (ml/min/kg)",x.vo2kg,"wird berechnet")}${f("t_pmax","Pmax (W)",x.pmax)}</div>
+    <div class="two">${f("t_hfmax","HFmax",x.hfmax)}<span></span></div>
+    <div class="two">${f("t_v1p","VT1 Leistung (W)",x.vt1&&x.vt1.p)}${f("t_v1h","VT1 Puls",x.vt1&&x.vt1.hf)}</div>
+    <div class="two">${f("t_v2p","VT2 Leistung (W)",x.vt2&&x.vt2.p)}${f("t_v2h","VT2 Puls",x.vt2&&x.vt2.hf)}</div>
+    <h4 class="sec">Zonengrenzen (aus dem Bericht)</h4>
+    <div class="hint">Leer lassen = Vorschlag aus VT1/VT2 übernehmen.</div>
+    <div class="two">${f("t_h0","Puls A|B",x.hfB&&x.hfB[0])}${f("t_h1","Puls B|C",x.hfB&&x.hfB[1])}</div>
+    <div class="two">${f("t_h2","Puls C|D",x.hfB&&x.hfB[2])}${f("t_h3","Puls D|E",x.hfB&&x.hfB[3])}</div>
+    <div class="two">${f("t_w0","Watt A|B",x.wB&&x.wB[0])}${f("t_w1","Watt B|C",x.wB&&x.wB[1])}</div>
+    <div class="two">${f("t_w2","Watt C|D",x.wB&&x.wB[2])}${f("t_w3","Watt D|E",x.wB&&x.wB[3])}</div>
+    <h4 class="sec">Laktatstufen</h4>
+    <label class="field"><span>Eine Stufe pro Zeile: Watt Puls Laktat</span><textarea id="t_lak" style="min-height:130px" placeholder="100 92 2,7&#10;125 98 2,9">${esc((x.lak||[]).map(l=>l[0]+" "+l[1]+" "+String(l[2]).replace(".",",")).join("\n"))}</textarea></label>
+    ${!isNew ? `<div class="actions" style="margin-top:10px"><button class="btn danger" id="tDelB">Löschen</button></div><div id="tDelC"></div>` : ""}`;
+  const g = id => num($("#"+id).value);
+  const sugg = () => { const a = g("t_v1h"), b = g("t_v2h"), p = g("t_v1p"), q = g("t_v2p");
+    if(a&&b) [.93*a,1.04*a,a+.62*(b-a),b].forEach((v,i)=>$("#t_h"+i).placeholder = Math.round(v));
+    if(p&&q) [.865*p,1.065*p,p+.62*(q-p),q].forEach((v,i)=>$("#t_w"+i).placeholder = Math.round(v)); };
+  ["t_v1h","t_v2h","t_v1p","t_v2p"].forEach(id=>$("#"+id).oninput = sugg); sugg();
+  const ta = $("#tAi"); if(ta) ta.onclick = () => {
+    const p = TEST_PROMPT; try{ navigator.clipboard && navigator.clipboard.writeText(p).catch(()=>{}); }catch{}
+    const a = document.createElement("a"); a.href = "https://claude.ai/new?q="+encodeURIComponent(p); a.target = "_blank"; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const tp = $("#tAiApply"); if(tp) tp.onclick = () => {
+    let raw = String($("#tAiText").value||"").replace(/[“”„]/g,'"').replace(/```(json)?/g,""); const k = raw.indexOf("LEISTUNGSAKTE"); if(k>=0) raw = raw.slice(k+13);
+    let d = null; const a = raw.indexOf("{"), b = raw.lastIndexOf("}"); try{ d = JSON.parse(raw.slice(a,b+1)); }catch{}
+    if(!d) return toast("Das sieht nicht nach der Antwort von Claude aus. Bitte den ganzen LEISTUNGSAKTE-Block kopieren.");
+    const put = (id,v) => { const el = $("#"+id); if(el && v!=null && v!=="" && !(typeof v==="number" && isNaN(v))){ el.value = String(v).replace(".",","); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } };
+    if(/^\d{4}-\d{2}-\d{2}$/.test(d.datum||"")) put("t_datum", d.datum);
+    put("t_ort", d.ort); put("t_gew", d.gewicht); put("t_vo2", d.vo2max); put("t_vo2kg", d.vo2kg); put("t_pmax", d.pmax); put("t_hfmax", d.hfmax);
+    put("t_v1p", d.vt1_watt); put("t_v1h", d.vt1_hf); put("t_v2p", d.vt2_watt); put("t_v2h", d.vt2_hf);
+    (d.zonen_hf||[]).slice(0,4).forEach((v,i)=>put("t_h"+i, v)); (d.zonen_watt||[]).slice(0,4).forEach((v,i)=>put("t_w"+i, v));
+    if(Array.isArray(d.laktat) && d.laktat.length) $("#t_lak").value = d.laktat.filter(l=>Array.isArray(l)&&l.length>=3).map(l=>l[0]+" "+l[1]+" "+String(l[2]).replace(".",",")).join("\n");
+    sugg(); $("#tAiText").value = ""; toast("Werte übernommen – bitte kurz mit dem Bericht vergleichen und sichern.");
+  };
+  $("#tCancel").onclick = closeEditor;
+  $("#tSave").onclick = () => {
+    const gew = g("t_gew"), vo = g("t_vo2");
+    const r = {id: x.id || "t"+Date.now().toString(36), datum:$("#t_datum").value, ort:$("#t_ort").value.trim(), gewicht:gew, vo2max:vo,
+      vo2kg: g("t_vo2kg") ?? (vo&&gew ? Math.round(vo*10000/gew)/10 : null), pmax:g("t_pmax"), hfmax:g("t_hfmax"),
+      vt1:{p:g("t_v1p"), hf:g("t_v1h")}, vt2:{p:g("t_v2p"), hf:g("t_v2h")},
+      hfB:[0,1,2,3].map(i=>g("t_h"+i) ?? num($("#t_h"+i).placeholder)), wB:[0,1,2,3].map(i=>g("t_w"+i) ?? num($("#t_w"+i).placeholder)),
+      lak: $("#t_lak").value.split("\n").map(l=>l.trim().split(/[\s;]+/).map(num)).filter(l=>l.length>=3 && l.slice(0,3).every(v=>v!=null)).map(l=>l.slice(0,3)).sort((a,b)=>a[0]-b[0])};
+    if(!r.datum || !gew || !vo || !r.pmax || !r.hfmax || !r.vt1.p || !r.vt1.hf || !r.vt2.p || !r.vt2.hf) return toast("Bitte Gewicht, VO₂max, Pmax, HFmax sowie VT1 und VT2 eintragen.");
+    if(r.hfB.some(v=>!v) || r.wB.some(v=>!v)) return toast("Bitte die Zonengrenzen prüfen.");
+    const i = TR.data.tests.findIndex(y=>y.id===r.id); if(i>=0) TR.data.tests[i] = r; else TR.data.tests.push(r);
+    TR.save(); closeEditor(); render(); toast("Test gespeichert");
+  };
+  const del = $("#tDelB"); if(del) del.onclick = () => {
+    $("#tDelC").innerHTML = `<div class="info" style="margin-top:10px">Test wirklich löschen?<div class="actions"><button class="btn small" id="tNo">Nein</button><button class="btn small danger" id="tYes">Ja, löschen</button></div></div>`;
+    $("#tNo").onclick = () => $("#tDelC").innerHTML = "";
+    $("#tYes").onclick = () => { TR.data.tests = TR.data.tests.filter(y=>y.id!==x.id); TR.save(); closeEditor(); render(); toast("Gelöscht"); };
+  };
+  $("#backdrop").classList.add("open"); $("#sheet").classList.add("open");
+}
+const TEST_PROMPT = `Hallo Claude! Ich hänge dir den Bericht meiner Leistungsdiagnostik (Spiroergometrie / Laktattest) an. Bitte lies die Werte aus.
+
+Antworte NUR mit diesem einen Block – gültiges JSON, Zahlen mit Punkt als Dezimaltrenner, unbekannte Werte als null, nichts erfinden. Er wird in meine App „Mein Sportticker“ eingefügt:
+LEISTUNGSAKTE {"datum":"JJJJ-MM-TT","ort":"Name des Anbieters","gewicht":0,"vo2max":"VO2max in L/min","vo2kg":"VO2max in ml/min/kg","pmax":"maximale Leistung in Watt","hfmax":"maximale Herzfrequenz","vt1_watt":0,"vt1_hf":0,"vt2_watt":0,"vt2_hf":0,"zonen_hf":["Grenze A/B","B/C","C/D","D/E – je die Untergrenze der höheren Zone, für das Rad"],"zonen_watt":["Grenze A/B","B/C","C/D","D/E"],"laktat":[["Watt","Herzfrequenz","Laktat mmol/l"]]}
+
+Hinweise: VT1 = aerobe Schwelle, VT2 = anaerobe Schwelle (bei Laktattests ggf. LT1/LT2 bzw. IAS). Für die Zonengrenzen die Tabelle der Trainings- bzw. Herzfrequenzbereiche nehmen (5 Bereiche, z. B. Kompensation, extensive Ausdauer, intensive Ausdauer, Entwicklungsbereich, Spitzenbereich). Gibt es keine Zonentabelle, setze zonen_hf und zonen_watt auf null.`;
+window.addEventListener("resize", () => { clearTimeout(TR._rt); TR._rt = setTimeout(()=>{ const v = $("#view"); if(UI.tab==="training" && v && Math.abs(v.clientWidth-TR.lastW)>20) render(); }, 200); });
+
 
 /* =========================================================
    MODULE – hier können später weitere Funktionen ergänzt werden
@@ -620,6 +1004,28 @@ const MODULES = [
     }
   },
   {
+    id:"training", name:"Training", ic:"📈",
+    render(root){
+      const views = [["over","Fortschritt"],["acts","Aktivitäten"],["zones","Zonen"],["tests","Labortests"]];
+      const W = Math.max(290, Math.min(608, (root.clientWidth||340) - 16));
+      TR.lastW = root.clientWidth;
+      let body = "";
+      if(UI.trView==="acts") body = trActsHTML();
+      else if(UI.trView==="zones") body = trZonesHTML();
+      else if(UI.trView==="tests") body = trTestsHTML(W);
+      else body = trOverHTML(W);
+      root.innerHTML = `<div class="chips">${views.map(([k,n])=>`<button class="chip ${UI.trView===k?"on":""}" data-tv="${k}">${n}</button>`).join("")}</div>${body}`;
+      root.querySelectorAll("[data-tv]").forEach(b => b.onclick = () => { UI.trView = b.dataset.tv; render(); window.scrollTo(0,0); });
+      root.querySelectorAll("[data-ts]").forEach(b => b.onclick = () => { UI.trSport = b.dataset.ts; render(); });
+      root.querySelectorAll("[data-zs]").forEach(b => b.onclick = () => { UI.zSport = b.dataset.zs; render(); });
+      root.querySelectorAll("[data-act]").forEach(b => b.onclick = () => openActEditor(TR.data.acts.find(a=>a.id===b.dataset.act)));
+      root.querySelectorAll("[data-test]").forEach(b => b.onclick = () => openTestEditor(TR.data.tests.find(t=>t.id===b.dataset.test)));
+      const na = $("#trNewAct"); if(na) na.onclick = () => openActEditor(null);
+      const nt = $("#trNewTest"); if(nt) nt.onclick = () => openTestEditor(null);
+      const hi = $("#zHf"); if(hi){ hi.value = UI.zHf || ""; hi.oninput = () => { UI.zHf = hi.value; trZoneHit(); }; trZoneHit(); }
+    }
+  },
+  {
     id:"more", name:"Mehr", ic:"⚙️",
     render(root){
       const n = STORE.events.length;
@@ -664,8 +1070,8 @@ const MODULES = [
         <h2>Daten &amp; Sicherung</h2>
         <div class="info">
           <p>📱 Deine Einträge sind auf diesem iPhone gespeichert. ${n} Veranstaltung${n===1?"":"en"} vorhanden.</p>
-          <p>Erstelle ab und zu eine Sicherung – z. B. in die Notizen-App einfügen. Gespeicherte Tickets sind nicht in der Sicherung enthalten.</p>
-          <div class="actions"><button class="btn small" id="backup" ${n?"":"disabled"}>Sicherung kopieren</button></div>
+          <p>Erstelle ab und zu eine Sicherung – z. B. in die Notizen-App einfügen. Deine Trainingsdaten (Labortests, Aktivitäten) sind mit drin. Gespeicherte Tickets sind nicht in der Sicherung enthalten.</p>
+          <div class="actions"><button class="btn small" id="backup" ${n||TR.data.tests.length||TR.data.acts.length?"":"disabled"}>Sicherung kopieren</button></div>
         </div>
         <div class="info">
           <p><b>Sicherung einspielen</b> – kopierten Text hier einfügen:</p>
@@ -683,11 +1089,19 @@ const MODULES = [
         if(!raw) return toast("Bitte zuerst die Sicherung einfügen.");
         try{
           const data = JSON.parse(raw);
-          const list = Array.isArray(data) ? data : data.events;
-          if(!Array.isArray(list)) throw 0;
+          const list = Array.isArray(data) ? data : (data.events || []);
+          const tr = !Array.isArray(data) && data.training && Array.isArray(data.training.tests) ? data.training : null;
+          if(!Array.isArray(list) || (!list.length && !tr)) throw 0;
           if(!Array.isArray(data) && data.packTemplate){ PACK.tpl = data.packTemplate; PACK.save(); }
+          let tn = 0;
+          if(tr){
+            const ids = new Set(TR.data.tests.map(t=>t.id)), aids = new Set(TR.data.acts.map(a=>a.id));
+            for(const t of tr.tests){ if(t && t.id && t.datum && t.vt1 && t.vt2 && Array.isArray(t.hfB)){ if(ids.has(t.id)) TR.data.tests = TR.data.tests.map(x=>x.id===t.id?t:x); else TR.data.tests.push(t); tn++; } }
+            for(const a of (tr.acts||[])){ if(a && a.id && a.date){ if(aids.has(a.id)) TR.data.acts = TR.data.acts.map(x=>x.id===a.id?a:x); else TR.data.acts.push(a); tn++; } }
+            TR.save();
+          }
           const r = STORE.importList(list);
-          toast(`${r.added} neu, ${r.updated} aktualisiert.`);
+          toast(`${r.added} neu, ${r.updated} aktualisiert`+(tr?`, ${tn} Trainingseinträge.`:"."));
         }catch{ toast("Das ist keine gültige Sicherung."); }
       };
       $("#editTpl").onclick = openTemplateEditor;
@@ -705,7 +1119,7 @@ const MODULES = [
         try{ await navigator.clipboard.writeText(url); toast("Link kopiert."); }catch{ toast(url); }
       };
       const bk = $("#backup"); if(bk) bk.onclick = async () => {
-        try{ await navigator.clipboard.writeText(JSON.stringify({app:"sportticker", version:3, events:STORE.events, packTemplate:PACK.tpl})); toast("Sicherung in die Zwischenablage kopiert."); }
+        try{ await navigator.clipboard.writeText(JSON.stringify({app:"sportticker", version:4, events:STORE.events, packTemplate:PACK.tpl, training:TR.data})); toast("Sicherung in die Zwischenablage kopiert."); }
         catch{ toast("Kopieren nicht möglich."); }
       };
     }
@@ -1011,7 +1425,7 @@ function openTemplateEditor(){
 }
 function closeEditor(){ $("#backdrop").classList.remove("open"); $("#sheet").classList.remove("open"); }
 $("#backdrop").onclick = closeEditor;
-$("#addBtn").onclick = () => openEditor(null, UI.tab==="calendar" ? UI.calSel : null);
+$("#addBtn").onclick = () => UI.tab==="training" ? openActEditor(null) : openEditor(null, UI.tab==="calendar" ? UI.calSel : null);
 
 /* ---------- Apple Karten ---------- */
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
@@ -1195,11 +1609,18 @@ function aiApply(text){
 }
 
 /* ---------- Was ist neu ---------- */
-const APP_VERSION = 8;
+const APP_VERSION = 9;
 const IS_PREVIEW = true; // Vorabversion – nach dem Testen auf false setzen
 const BETA = () => IS_PREVIEW ? `<span class="pill beta">Vorabversion</span>` : "";
 const SEEN_KEY = "sportticker.seenVersion";
 const CHANGELOG = [
+  {v:9, date:"06.12.2026", items:[
+    "📈 Neuer Bereich „Training“: deine Leistungsdiagnostik und deine Einheiten an einem Ort",
+    "🧪 Labortest eintragen – von Hand oder mit Claude direkt aus dem PDF-Bericht auslesen (Beta). Daraus entstehen deine Trainingszonen für Rad und Laufen.",
+    "🚴 Aktivitäten erfassen: Dauer, Distanz, Ø-Leistung, Ø-Puls, Höhenmeter und gefühlte Anstrengung",
+    "📊 Leistung zu Puls: Deine Radeinheiten liegen als Punkte über der Laborlinie – wandern sie nach oben, wirst du fitter",
+    "⚡ Effizienz-Verlauf (Watt bzw. Meter pro Herzschlag) mit Trend und Vergleich zu den Vorwochen",
+    "🎯 Zonen-Rechner: Puls eintippen und sofort sehen, in welchem Bereich du bist"]},
   {v:8, date:"14.11.2026", items:[
     "🤖 Mit Claude ausfüllen (Beta): Link zur Veranstalterseite einfügen, tippen – Claude liest die Seite und ergänzt Datum, Startzeit, Ort, Strecke, Startgeld, Anmeldeschluss und Hinweise",
     "📋 So geht’s: Claude öffnet sich mit fertiger Anfrage → Antwort kopieren → zurück in den Sportticker → „Antwort einfügen“. Ausgefüllte Felder leuchten kurz grün auf.",
