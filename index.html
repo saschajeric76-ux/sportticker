@@ -221,6 +221,7 @@ a.link{font-size:13px;color:var(--accent);text-decoration:none;font-weight:600;m
 .zcard.hit{box-shadow:0 0 0 2px var(--text) inset}
 .zdist{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-bottom:8px}
 .zrow{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:14px} .zrow>span:not(.zpill){flex:1} .zrow .zpill{margin:0;flex:none;min-width:28px;text-align:center}
+.imphelp summary{cursor:pointer;font-weight:600;color:var(--accent)} .imphelp p{margin:8px 0 0}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin-top:10px}
 .tgrid div{font-size:12px;color:var(--muted)} .tgrid b{display:block;font-size:17px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tgrid b span{font-size:12px;font-weight:600} .up{color:var(--reg)} .down{color:var(--hol)}
@@ -244,6 +245,7 @@ a.link{font-size:13px;color:var(--accent);text-decoration:none;font-weight:600;m
 <div class="backdrop" id="backdrop"></div>
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 <div class="toast" id="toast"></div>
+<input type="file" id="trFile" multiple style="display:none">
 
 <script>
 /* =========================================================
@@ -547,7 +549,7 @@ function trOverHTML(W){
   const t = TR.latest(), acts = TR.acts();
   if(!t) return trSetup() + `<h2>Effizienz im Verlauf</h2>
     <div class="seg" style="margin-bottom:8px"><button data-ts="rad" class="${UI.trSport==="rad"?"on reg":""}">🚴 Rad</button><button data-ts="lauf" class="${UI.trSport==="lauf"?"on reg":""}">🏃 Laufen</button></div>
-    ${trEF(W, UI.trSport)}<div class="actions" style="margin-top:14px"><button class="btn primary" id="trNewAct">+ Aktivität eintragen</button></div>`;
+    ${trEF(W, UI.trSport)}<div class="actions" style="margin-top:14px"><button class="btn primary" id="trNewAct">+ Eintragen</button><button class="btn" id="trImp">📂 Importieren</button></div>`;
   const last28 = acts.filter(a=>daysUntil(a.date)>=-27 && daysUntil(a.date)<=0);
   const sp = UI.trSport;
   return `
@@ -563,7 +565,7 @@ function trOverHTML(W){
     ${trEF(W, sp)}
     <h2>Zonen der letzten 28 Tage</h2>
     ${trZoneDist(last28)}
-    <div class="actions" style="margin-top:14px"><button class="btn primary" id="trNewAct">+ Aktivität eintragen</button></div>`;
+    <div class="actions" style="margin-top:14px"><button class="btn primary" id="trNewAct">+ Eintragen</button><button class="btn" id="trImp">📂 Importieren</button></div>`;
 }
 function trScatter(W){
   const H = Math.round(W*0.68), L = 40, R = 12, T = 16, B = 30;
@@ -635,32 +637,37 @@ function trEF(W, sp){
 function trZoneDist(list){
   const sec = [0,0,0,0,0]; let tot = 0;
   if(!TR.latest()) return "";
-  list.filter(a=>a.hf && a.dur).forEach(a=>{ sec[zoneIdx(a.hf,a.sport)] += a.dur; tot += a.dur; });
+  let exact = 0;
+  list.forEach(a=>{
+    if(a.hist){ for(const [h,v] of Object.entries(a.hist)){ sec[zoneIdx(+h,a.sport)] += v; tot += v; } exact++; }
+    else if(a.hf && a.dur){ sec[zoneIdx(a.hf,a.sport)] += a.dur; tot += a.dur; } });
   if(!tot) return `<div class="info" style="color:var(--muted)">Noch keine Einheiten mit Dauer und Puls in den letzten 28 Tagen.</div>`;
   return `<div class="info"><div class="zdist">${sec.map((s,i)=>s?`<i style="width:${s/tot*100}%;background:var(${TR_Z[i][3]})"></i>`:"").join("")}</div>
     ${sec.map((s,i)=>s?`<div class="zrow">${zpill(i)}<span>${TR_Z[i][1]}</span><b>${fmtDur(s)}</b></div>`:"").join("")}
-    <p class="hint" style="margin:8px 0 0">Zugeordnet nach dem Ø-Puls jeder Einheit – eine grobe Übersicht, keine Zeit-in-Zone-Messung.</p></div>`;
+    <p class="hint" style="margin:8px 0 0">${exact===list.length ? "Echte Zeit in jeder Zone aus deinen importierten Pulsdaten." : exact ? "Importierte Einheiten mit echter Zeit pro Zone, eingetippte nach ihrem Ø-Puls." : "Zugeordnet nach dem Ø-Puls jeder Einheit. Mit importierten Dateien wird daraus die echte Zeit pro Zone."}</p></div>`;
 }
 
 /* Aktivitäten */
 function trActsHTML(){
   const acts = TR.acts();
-  return `<div class="actions" style="margin-bottom:6px"><button class="btn primary" id="trNewAct">+ Aktivität eintragen</button></div>
+  return `<div class="actions" style="margin-bottom:6px"><button class="btn primary" id="trNewAct">+ Eintragen</button><button class="btn" id="trImp">📂 Importieren</button></div>${IMPORT_HELP}
     ${acts.length ? acts.map(a=>{ const ef = actEF(a), z = a.hf ? zoneIdx(a.hf,a.sport) : null;
       const sub = [fmtShort(a.date)+" "+a.date.slice(0,4), a.dur?fmtDur(a.dur):"", a.km?de(a.km,1)+" km":"", a.hm?de(a.hm)+" hm":""].filter(Boolean).join(" · ");
       const big = [a.watt?a.watt+" W":"", a.hf?"♥ "+a.hf:""].filter(Boolean).join(" · ");
       return `<div class="lrow" data-act="${esc(a.id)}"><div class="grow"><div class="t">${sportOf(a.sport).ic} ${esc(a.title || sportOf(a.sport).name)}</div>
-        <div class="s">${sub}${ef?` · Effizienz ${de(ef,2)}`:""}</div></div>
+        <div class="s">${sub}${a.np?` · NP ${a.np} W`:""}${ef?` · Effizienz ${de(ef,2)}`:""}${a.src==="datei"?" · 📂":""}</div></div>
         <div style="text-align:right"><div class="big" style="font-size:16px">${big||"–"}</div>${z!=null?zpill(z):""}</div></div>`; }).join("")
-      : `<div class="empty"><div class="big">📈</div><p><b>Noch keine Aktivitäten.</b></p><p>Trag nach jeder Einheit Dauer, Ø-Puls und – beim Radfahren – Ø-Leistung ein. Die Werte findest du in Garmin Connect, Strava oder auf deinem Radcomputer.</p></div>`}`;
+      : `<div class="empty"><div class="big">📈</div><p><b>Noch keine Aktivitäten.</b></p><p>Importiere die Aufzeichnung deiner Uhr oder deines Radcomputers (.fit, .gpx, .tcx) oder trag Dauer, Ø-Puls und – beim Radfahren – Ø-Leistung von Hand ein.</p></div>`}`;
 }
-function openActEditor(a){
+function openActEditor(a, pre){
   const isNew = !a;
-  const e = a ? {...a} : {id:"a"+Date.now().toString(36), date:todayStr(), sport:"rad", title:"", dur:null, km:null, hm:null, watt:null, hf:null, hfmax:null, rpe:"", notes:""};
+  const e = a ? {...a} : pre ? {...pre} : {id:"a"+Date.now().toString(36), date:todayStr(), sport:"rad", title:"", dur:null, km:null, hm:null, watt:null, hf:null, hfmax:null, rpe:"", notes:""};
   const v = x => x==null ? "" : String(x).replace(".",",");
   $("#sheetInner").innerHTML = `
     <div class="grab"></div>
     <div class="sheet-head"><button class="btn small" id="aCancel">Abbrechen</button><h3>${isNew?"Neue Aktivität":"Aktivität"}</h3><button class="btn small primary" id="aSave">Sichern</button></div>
+    ${isNew && !pre ? `<div class="actions" style="margin:0 0 12px"><button class="btn" id="aFile">📂 Aus Datei übernehmen (.fit, .gpx, .tcx)</button></div>` : ""}
+    ${e.src==="datei" ? `<div class="hol-banner" style="background:var(--reg-soft);color:var(--reg)">📂 Aus Datei gelesen${e.np?" · Normalized Power "+e.np+" W":""}${e.hist?" · Pulsverlauf gespeichert":""}</div>` : ""}
     <div class="two">
       <label class="field"><span>Datum</span><input type="date" id="a_date" value="${esc(e.date)}"></label>
       <label class="field"><span>Sportart</span><select id="a_sport">${SPORTS.map(s=>`<option value="${s.id}" ${e.sport===s.id?"selected":""}>${s.ic} ${s.name}</option>`).join("")}</select></label>
@@ -683,6 +690,7 @@ function openActEditor(a){
     <label class="field"><span>Notiz</span><textarea id="a_notes" placeholder="Wetter, Strecke, Indoor/Outdoor …">${esc(e.notes)}</textarea></label>
     <div class="hint">Tipp: Für den Vergleich mit dem Labortest eignen sich gleichmäßige Einheiten ohne viele Pausen am besten.</div>
     ${!isNew ? `<div class="actions" style="margin-top:10px"><button class="btn danger" id="aDel">Löschen</button></div><div id="aDelC"></div>` : ""}`;
+  const af = $("#aFile"); if(af) af.onclick = () => $("#trFile").click();
   $("#aCancel").onclick = closeEditor;
   $("#aSave").onclick = () => {
     const d = $("#a_dur").value.trim(), dur = d ? parseDur(d) : null;
@@ -840,12 +848,176 @@ function openTestEditor(t){
   };
   $("#backdrop").classList.add("open"); $("#sheet").classList.add("open");
 }
+/* ---------- Import von Aufzeichnungen (.fit, .gpx, .tcx, .zip, .gz) ----------
+   Alles wird direkt auf dem Gerät ausgelesen, nichts wird hochgeladen. */
+const FIT_EPOCH = 631065600;
+function parseFIT(buf){
+  const dv = new DataView(buf), hs = dv.getUint8(0), size = dv.getUint32(4, true);
+  if(String.fromCharCode(dv.getUint8(8),dv.getUint8(9),dv.getUint8(10),dv.getUint8(11)) !== ".FIT") throw new Error("keine FIT-Datei");
+  const end = Math.min(hs+size, buf.byteLength), defs = {}, recs = [], sess = []; let p = hs, lastTs = 0, sport = null;
+  const SZ = [1,1,1,2,2,4,4,0,4,8,1,2,4,1,8,8,8];
+  const read = (bt, le) => { switch(bt){
+    case 0: case 2: case 10: case 13: { const v = dv.getUint8(p); return bt===10 ? (v||null) : v===0xFF ? null : v; }
+    case 1: { const v = dv.getInt8(p); return v===0x7F ? null : v; }
+    case 3: { const v = dv.getInt16(p, le); return v===0x7FFF ? null : v; }
+    case 4: case 11: { const v = dv.getUint16(p, le); return v===0xFFFF || (bt===11 && !v) ? null : v; }
+    case 5: { const v = dv.getInt32(p, le); return v===0x7FFFFFFF ? null : v; }
+    case 6: case 12: { const v = dv.getUint32(p, le); return v===0xFFFFFFFF || (bt===12 && !v) ? null : v; }
+    case 8: { const v = dv.getFloat32(p, le); return isFinite(v) ? v : null; }
+    default: return null; } };
+  const msg = d => { const m = {};
+    for(const [num, sz, base] of d.fields){ const bt = base & 0x1F; if(SZ[bt] && sz===SZ[bt]) m[num] = read(bt, d.le); p += sz; }
+    p += d.dev; return m; };
+  const take = (d, m) => {
+    if(m[253] != null) lastTs = m[253];
+    if(d.g===20) recs.push(m);
+    else if(d.g===18) sess.push(m);
+    else if(d.g===12 && m[0] != null && sport==null) sport = m[0];
+  };
+  while(p < end){
+    const h = dv.getUint8(p++);
+    if(h & 0x80){
+      const d = defs[(h>>5)&3]; if(!d) throw new Error("FIT beschädigt");
+      const off = h & 0x1F; let ts = (lastTs & ~0x1F) + off; if(off < (lastTs & 0x1F)) ts += 0x20;
+      const m = msg(d); m[253] = ts; take(d, m); continue;
+    }
+    const lt = h & 0x0F;
+    if(h & 0x40){
+      p++; const le = dv.getUint8(p++) === 0, g = dv.getUint16(p, le); p += 2;
+      const n = dv.getUint8(p++), fields = [];
+      for(let i=0;i<n;i++){ fields.push([dv.getUint8(p), dv.getUint8(p+1), dv.getUint8(p+2)]); p += 3; }
+      let dev = 0; if(h & 0x20){ const nd = dv.getUint8(p++); for(let i=0;i<nd;i++){ dev += dv.getUint8(p+1); p += 3; } }
+      defs[lt] = {g, le, fields, dev};
+    }else{
+      const d = defs[lt]; if(!d) throw new Error("FIT beschädigt"); take(d, msg(d));
+    }
+  }
+  const pts = recs.filter(r=>r[253]!=null).map(r=>({t:r[253]+FIT_EPOCH, hr:r[3]||null, p:r[7]!=null?r[7]:null,
+    d:r[5]!=null?r[5]/100:null, alt:r[78]!=null?r[78]/5-500:r[2]!=null?r[2]/5-500:null}));
+  const s = sess[0] || {}, sp = s[5] ?? sport;
+  const sum = {sport: sp===1?"lauf":sp===2?"rad":sp===17||sp===11?"wandern":sp===5?"schwimm":null,
+    start: s[2]!=null ? s[2]+FIT_EPOCH : null, dur: s[8]!=null ? s[8]/1000 : null, km: s[9]!=null ? s[9]/100000 : null,
+    hf: s[16]||null, hfmax: s[17]||null, watt: s[20]||null, hm: s[22]!=null ? s[22] : null, np: s[34]||null};
+  return {pts, sum};
+}
+function parseXML(text){
+  const doc = new DOMParser().parseFromString(text, "application/xml");
+  if(doc.getElementsByTagName("parsererror").length) throw new Error("Datei nicht lesbar");
+  const tag = (el, n) => { const x = el.getElementsByTagNameNS("*", n)[0]; return x ? x.textContent.trim() : null; };
+  const nf = v => v==null || v==="" ? null : +v;
+  const pts = [], sum = {};
+  const tps = doc.getElementsByTagNameNS("*", "Trackpoint");
+  if(tps.length){ // TCX
+    const act = doc.getElementsByTagNameNS("*", "Activity")[0], sa = act ? (act.getAttribute("Sport")||"") : "";
+    sum.sport = /bik/i.test(sa) ? "rad" : /run/i.test(sa) ? "lauf" : null;
+    let tt = 0, dd = 0, laps = doc.getElementsByTagNameNS("*", "Lap");
+    for(const l of laps){ tt += nf(tag(l,"TotalTimeSeconds"))||0; dd += nf(tag(l,"DistanceMeters"))||0; }
+    if(tt) sum.dur = tt; if(dd) sum.km = dd/1000;
+    for(const tp of tps){ const t = tag(tp,"Time"); if(!t) continue;
+      const hrEl = tp.getElementsByTagNameNS("*","HeartRateBpm")[0];
+      pts.push({t: Date.parse(t)/1000, hr: hrEl ? nf(tag(hrEl,"Value")) : null, p: nf(tag(tp,"Watts")), d: nf(tag(tp,"DistanceMeters")), alt: nf(tag(tp,"AltitudeMeters"))}); }
+  }else{ // GPX
+    const tr = doc.getElementsByTagNameNS("*", "trkpt"), ty = tag(doc, "type") || "";
+    sum.sport = /bik|cycl|rad|ride/i.test(ty) ? "rad" : /run|lauf/i.test(ty) ? "lauf" : /hik|walk|wander/i.test(ty) ? "wandern" : null;
+    let prev = null, d = 0;
+    for(const tp of tr){ const t = tag(tp,"time"); if(!t) continue;
+      const lat = +tp.getAttribute("lat"), lon = +tp.getAttribute("lon");
+      if(prev){ const R = 6371000, r = Math.PI/180, a = Math.sin((lat-prev[0])*r/2)**2 + Math.cos(lat*r)*Math.cos(prev[0]*r)*Math.sin((lon-prev[1])*r/2)**2; d += 2*R*Math.asin(Math.sqrt(a)); }
+      prev = [lat, lon];
+      pts.push({t: Date.parse(t)/1000, hr: nf(tag(tp,"hr")), p: nf(tag(tp,"power")), d, alt: nf(tag(tp,"ele"))}); }
+  }
+  return {pts, sum};
+}
+function summarize({pts, sum}){
+  pts = pts.filter(x=>isFinite(x.t)).sort((a,b)=>a.t-b.t);
+  let mov = 0, hrS = 0, hrT = 0, pS = 0, pT = 0, hm = 0, base = null, hmax = 0; const hist = {};
+  for(let i=1;i<pts.length;i++){
+    const a = pts[i-1], b = pts[i], dt = b.t-a.t;
+    if(dt<=0 || dt>30) continue; mov += dt;
+    if(a.hr){ hrS += a.hr*dt; hrT += dt; hist[a.hr] = (hist[a.hr]||0)+dt; }
+    if(a.p!=null){ pS += a.p*dt; pT += dt; }
+  }
+  for(const x of pts){ if(x.hr) hmax = Math.max(hmax, x.hr);
+    if(x.alt!=null){ if(base==null) base = x.alt; else if(x.alt-base>3){ hm += x.alt-base; base = x.alt; } else if(base-x.alt>3) base = x.alt; } }
+  const lastD = [...pts].reverse().find(x=>x.d!=null);
+  const r = v => v==null ? null : Math.round(v);
+  return {
+    sport: sum.sport, start: sum.start || (pts[0] && pts[0].t) || null,
+    dur: r(sum.dur || mov || null), km: sum.km || (lastD ? lastD.d/1000 : null),
+    hf: r(sum.hf || (hrT ? hrS/hrT : null)), hfmax: r(sum.hfmax || hmax || null),
+    watt: r(sum.watt || (pT && pS ? pS/pT : null)), np: r(sum.np), hm: r(sum.hm ?? (hm || null)),
+    hist: hrT ? Object.fromEntries(Object.entries(hist).map(([k,v])=>[k, Math.round(v)])) : null
+  };
+}
+async function inflate(u8, fmt){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream(fmt))).arrayBuffer()); }
+async function unzip(buf){
+  const dv = new DataView(buf), out = []; let e = buf.byteLength-22;
+  while(e>=0 && dv.getUint32(e, true)!==0x06054b50) e--;
+  if(e<0) throw new Error("ZIP beschädigt");
+  let p = dv.getUint32(e+16, true); const n = dv.getUint16(e+10, true);
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p, true)!==0x02014b50) break;
+    const meth = dv.getUint16(p+10, true), cs = dv.getUint32(p+20, true), nl = dv.getUint16(p+28, true), xl = dv.getUint16(p+30, true), cl = dv.getUint16(p+32, true), lo = dv.getUint32(p+42, true);
+    const name = new TextDecoder().decode(new Uint8Array(buf, p+46, nl)); p += 46+nl+xl+cl;
+    if(!/\.(fit|gpx|tcx)$/i.test(name)) continue;
+    const ds = lo+30+dv.getUint16(lo+26, true)+dv.getUint16(lo+28, true), raw = new Uint8Array(buf, ds, cs);
+    out.push({name, data: meth===8 ? await inflate(raw, "deflate-raw") : raw.slice()});
+  }
+  return out;
+}
+async function readActivityFiles(files){
+  const items = [];
+  for(const f of files){
+    const buf = await f.arrayBuffer(), u = new Uint8Array(buf);
+    if(u[0]===0x50 && u[1]===0x4B) items.push(...await unzip(buf));
+    else if(u[0]===0x1F && u[1]===0x8B) items.push({name: f.name.replace(/\.gz$/i,""), data: await inflate(u, "gzip")});
+    else items.push({name: f.name, data: u});
+  }
+  const res = [], bad = [];
+  for(const it of items){
+    try{
+      const u = it.data, isFit = u.length>12 && String.fromCharCode(u[8],u[9],u[10],u[11])===".FIT";
+      const s = summarize(isFit ? parseFIT(u.buffer.slice(u.byteOffset, u.byteOffset+u.byteLength)) : parseXML(new TextDecoder().decode(u)));
+      if(!s.start || !(s.dur || s.km)) throw new Error("leer");
+      res.push({...s, name: it.name});
+    }catch{ bad.push(it.name); }
+  }
+  return {res, bad};
+}
+function actFromImport(s){
+  const d = new Date(s.start*1000);
+  const hh = d.getHours(), tod = hh<11 ? "Morgens" : hh<14 ? "Mittags" : hh<18 ? "Nachmittags" : "Abends";
+  const sport = s.sport || (s.watt ? "rad" : "lauf");
+  return {id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), date: ymd(d), sport, title: tod+" – "+sportOf(sport).name,
+    dur: s.dur, km: s.km ? Math.round(s.km*100)/100 : null, hm: s.hm, watt: s.watt, np: s.np, hf: s.hf, hfmax: s.hfmax,
+    hist: s.hist, start: s.start, src: "datei", rpe: "", notes: ""};
+}
+async function importActivityFiles(files){
+  if(!files || !files.length) return;
+  toast("Datei wird gelesen …");
+  let r; try{ r = await readActivityFiles([...files]); }catch{ return toast("Die Datei konnte nicht gelesen werden."); }
+  if(!r.res.length) return toast("Keine Aktivität gefunden. Unterstützt: .fit, .gpx, .tcx (auch als .zip)");
+  const known = TR.data.acts.filter(a=>a.start).map(a=>a.start);
+  const fresh = r.res.filter(s=>!known.some(k=>Math.abs(k-s.start)<120));
+  const dup = r.res.length - fresh.length;
+  if(!fresh.length) return toast("Diese Aktivität ist schon eingetragen.");
+  if(fresh.length===1 && r.res.length===1){ openActEditor(null, actFromImport(fresh[0])); toast("Werte übernommen – bitte prüfen und sichern."); return; }
+  fresh.forEach(s=>TR.data.acts.push(actFromImport(s))); TR.save(); UI.trView = "acts"; render();
+  toast(`${fresh.length} Aktivitäten importiert`+(dup?`, ${dup} schon vorhanden`:"")+(r.bad.length?`, ${r.bad.length} nicht lesbar`:"")+".");
+}
+const IMPORT_HELP = `<details class="info imphelp"><summary>Woher bekomme ich die Datei?</summary>
+  <p><b>Garmin:</b> Am einfachsten im Browser unter connect.garmin.com: Aktivität öffnen → Zahnrad → „Original exportieren“ (eine .zip – die kannst du direkt hier auswählen).</p>
+  <p><b>Strava:</b> Im Browser: Aktivität öffnen → „…“ → „Original exportieren“ oder „GPX exportieren“.</p>
+  <p><b>Wahoo, Zwift, Radcomputer:</b> Die .fit-Datei über „Teilen“ in der Dateien-App sichern und hier auswählen.</p>
+  <p>Du kannst auch mehrere Dateien auf einmal wählen. Die Auswertung passiert nur auf deinem Gerät.</p></details>`;
+
 const TEST_PROMPT = `Hallo Claude! Ich hänge dir den Bericht meiner Leistungsdiagnostik (Spiroergometrie / Laktattest) an. Bitte lies die Werte aus.
 
 Antworte NUR mit diesem einen Block – gültiges JSON, Zahlen mit Punkt als Dezimaltrenner, unbekannte Werte als null, nichts erfinden. Er wird in meine App „Mein Sportticker“ eingefügt:
 LEISTUNGSAKTE {"datum":"JJJJ-MM-TT","ort":"Name des Anbieters","gewicht":0,"vo2max":"VO2max in L/min","vo2kg":"VO2max in ml/min/kg","pmax":"maximale Leistung in Watt","hfmax":"maximale Herzfrequenz","vt1_watt":0,"vt1_hf":0,"vt2_watt":0,"vt2_hf":0,"zonen_hf":["Grenze A/B","B/C","C/D","D/E – je die Untergrenze der höheren Zone, für das Rad"],"zonen_watt":["Grenze A/B","B/C","C/D","D/E"],"laktat":[["Watt","Herzfrequenz","Laktat mmol/l"]]}
 
 Hinweise: VT1 = aerobe Schwelle, VT2 = anaerobe Schwelle (bei Laktattests ggf. LT1/LT2 bzw. IAS). Für die Zonengrenzen die Tabelle der Trainings- bzw. Herzfrequenzbereiche nehmen (5 Bereiche, z. B. Kompensation, extensive Ausdauer, intensive Ausdauer, Entwicklungsbereich, Spitzenbereich). Gibt es keine Zonentabelle, setze zonen_hf und zonen_watt auf null.`;
+$("#trFile").onchange = ev => { const f = [...(ev.target.files||[])]; ev.target.value = ""; closeEditor(); importActivityFiles(f); };
 window.addEventListener("resize", () => { clearTimeout(TR._rt); TR._rt = setTimeout(()=>{ const v = $("#view"); if(UI.tab==="training" && v && Math.abs(v.clientWidth-TR.lastW)>20) render(); }, 200); });
 
 
@@ -1022,6 +1194,7 @@ const MODULES = [
       root.querySelectorAll("[data-test]").forEach(b => b.onclick = () => openTestEditor(TR.data.tests.find(t=>t.id===b.dataset.test)));
       const na = $("#trNewAct"); if(na) na.onclick = () => openActEditor(null);
       const nt = $("#trNewTest"); if(nt) nt.onclick = () => openTestEditor(null);
+      const im = $("#trImp"); if(im) im.onclick = () => $("#trFile").click();
       const hi = $("#zHf"); if(hi){ hi.value = UI.zHf || ""; hi.oninput = () => { UI.zHf = hi.value; trZoneHit(); }; trZoneHit(); }
     }
   },
@@ -1609,11 +1782,16 @@ function aiApply(text){
 }
 
 /* ---------- Was ist neu ---------- */
-const APP_VERSION = 9;
+const APP_VERSION = 10;
 const IS_PREVIEW = true; // Vorabversion – nach dem Testen auf false setzen
 const BETA = () => IS_PREVIEW ? `<span class="pill beta">Vorabversion</span>` : "";
 const SEEN_KEY = "sportticker.seenVersion";
 const CHANGELOG = [
+  {v:10, date:"06.12.2026", items:[
+    "📂 Aktivitäten importieren: .fit, .gpx und .tcx von Garmin, Strava, Wahoo, Zwift & Co. – auch die .zip aus „Original exportieren“ und mehrere Dateien auf einmal",
+    "⚡ Dauer, Distanz, Höhenmeter, Ø-Puls, Max-Puls, Ø-Leistung und Normalized Power werden automatisch ausgelesen",
+    "🎯 Echte Zeit in jeder Zone: Bei importierten Einheiten zählt der komplette Pulsverlauf, nicht nur der Durchschnitt",
+    "🔒 Die Dateien werden nur auf deinem iPhone ausgewertet – nichts wird hochgeladen"]},
   {v:9, date:"06.12.2026", items:[
     "📈 Neuer Bereich „Training“: deine Leistungsdiagnostik und deine Einheiten an einem Ort",
     "🧪 Labortest eintragen – von Hand oder mit Claude direkt aus dem PDF-Bericht auslesen (Beta). Daraus entstehen deine Trainingszonen für Rad und Laufen.",
