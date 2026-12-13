@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06",
+  "updated": "2026-12-13",
   "region": "Deutschland & Alpenregion",
   "items": [
     {
@@ -16,43 +16,17 @@
       "added": "2026-11-22"
     },
     {
-      "id": "megamarsch-moenchengladbach-2027",
-      "title": "Megamarsch Mönchengladbach",
+      "id": "mammutmarsch-muenchen-2027",
+      "title": "Mammutmarsch München / Starnberger See",
       "sport": "wandern",
       "area": "Deutschland",
-      "date": "2027-03-20",
-      "dateStatus": "bestätigt",
-      "location": "Mönchengladbach, Nordrhein-Westfalen, Deutschland",
-      "distance": "50 km / 12 h oder 25 km / 6 h",
-      "url": "https://www.megamarsch.de/moenchengladbach",
-      "info": "Flacher Saisonauftakt der Megamarsch-Reihe mit Start und Ziel am Borussia-Stadion; 2027 erstmals auch über 25 km. Tickets über Eventbrite.",
-      "added": "2026-11-29"
-    },
-    {
-      "id": "freiburg-marathon-2027",
-      "title": "Mein Freiburg Marathon",
-      "sport": "lauf",
-      "area": "Deutschland",
-      "date": "2027-04-04",
-      "dateStatus": "bestätigt",
-      "location": "Freiburg im Breisgau, Baden-Württemberg, Deutschland",
-      "distance": "42,195 km / 21,1 km / 10 km",
-      "url": "https://www.schwarzwald-tourismus.info/veranstaltungen/mein-freiburg-marathon-2027-3a72b8ae7b",
-      "info": "Frühjahrsmarathon am Rand des Schwarzwalds mit Start und Ziel an der Messe; dazu Halbmarathon, Staffel und 10-km-Lauf.",
-      "added": "2026-11-29"
-    },
-    {
-      "id": "woerthersee-gravel-2027",
-      "title": "Wörthersee Gravel Race",
-      "sport": "gravel",
-      "date": "2027-04-11",
+      "date": "2027-03-13",
       "dateStatus": "unbestätigt",
-      "location": "Velden am Wörthersee, Österreich",
-      "distance": "",
-      "url": "https://www.tour-magazin.de/event/jedermann-rennen/woerthersee-gravel-race-2026/",
-      "info": "Großes Gravel-Rennen mit rund 1.700 Startern, UCI Gravel World Series plus Jedermann-Rennen und Ausfahrt.",
-      "added": "2026-11-14",
-      "area": "Alpen"
+      "location": "Starnberger See, Bayern, Deutschland",
+      "distance": "42 oder 55 km",
+      "url": "https://running.life/en/event/mammutmarsch-munchen-starnberger-see",
+      "info": "Früher Langstrecken-Wandertag im Fünfseenland – Marathon- oder 55-km-Distanz, ideal als Formtest im Frühjahr.",
+      "added": "2026-12-13"
     },
     {
       "id": "piemontgravel-2027",
@@ -69,6 +43,19 @@
       "added": "2026-11-22"
     },
     {
+      "id": "soul-trail-2027",
+      "title": "Soul Trail",
+      "sport": "trail",
+      "area": "Deutschland",
+      "date": "2027-04-17",
+      "dateStatus": "unbestätigt",
+      "location": "Sankt Englmar, Bayerischer Wald, Deutschland",
+      "distance": "7–74 km",
+      "url": "https://gotrail.run/de/termine/soul-trail",
+      "info": "Saisonauftakt-Trail im Bayerischen Wald mit sechs Distanzen und UTMB-Index-Punkten. Ummeldung mit Flex-Option bis 10.04.2027 möglich.",
+      "added": "2026-12-13"
+    },
+    {
       "id": "harz-gravel-2027",
       "title": "Harz Gravel",
       "sport": "gravel",
@@ -82,17 +69,17 @@
       "added": "2026-11-15"
     },
     {
-      "id": "leipzig-marathon-2027",
-      "title": "Leipzig Marathon",
-      "sport": "lauf",
-      "area": "Deutschland",
+      "id": "woerthersee-gravel-2027",
+      "title": "Wörthersee Gravel Race",
+      "sport": "gravel",
       "date": "2027-04-18",
       "dateStatus": "unbestätigt",
-      "location": "Leipzig, Sachsen, Deutschland",
-      "distance": "42,2 km / Halbmarathon / 10 km",
-      "url": "https://www.finishers.com/de/e/leipzig-marathon",
-      "info": "Flacher Frühjahrsmarathon durch die Leipziger Innenstadt und den Auwald, mit Halbmarathon und 10 km. Anmeldung über leipzigmarathon.de.",
-      "added": "2026-12-06"
+      "location": "Velden am Wörthersee, Österreich",
+      "distance": "",
+      "url": "https://www.radsport-news.com/sport/sportnews_147403.htm",
+      "info": "Großes Gravel-Rennen mit rund 1.700 Startern, UCI Gravel World Series plus Jedermann-Rennen und Ausfahrt.",
+      "added": "2026-11-14",
+      "area": "Alpen"
     },
     {
       "id": "gravel-rallye-rheintal-2027",
@@ -136,30 +123,17 @@
       "added": "2026-11-15"
     },
     {
-      "id": "eschborn-frankfurt-2027",
-      "title": "Eschborn–Frankfurt (Jedermann)",
-      "sport": "rad",
-      "area": "Deutschland",
-      "date": "2027-05-01",
-      "dateStatus": "unbestätigt",
-      "location": "Eschborn / Frankfurt am Main",
-      "distance": "",
-      "url": "https://www.tour-magazin.de/profi-radsport/rennen/eschborn-frankfurt-62363/",
-      "info": "Radklassiker am 1. Mai mit einem der größten Jedermann-Felder Deutschlands, Strecke durch den Taunus.",
-      "added": "2026-11-14"
-    },
-    {
-      "id": "allgaeuer-radmarathon-2027",
-      "title": "Allgäuer Radmarathon",
-      "sport": "rad",
+      "id": "gravel-garda-trentino-2027",
+      "title": "Gravel Garda Trentino",
+      "sport": "gravel",
       "area": "Alpen",
-      "date": "2027-05-08",
+      "date": "2027-05-02",
       "dateStatus": "unbestätigt",
-      "location": "Immenstadt, Allgäu, Bayern",
-      "distance": "",
-      "url": "https://www.intervals.icu/events/DE/cycling/",
-      "info": "Radmarathon mit Start in Immenstadt durch das Allgäuer Voralpenland; Streckenlängen beim Veranstalter prüfen.",
-      "added": "2026-11-15"
+      "location": "Arco, Gardasee, Trentino, Italien",
+      "distance": "UCI Gravel World Series",
+      "url": "https://www.radsport-news.com/sport/sportnews_147403.htm",
+      "info": "Neu im Kalender der UCI Gravel World Series, eingebettet ins Bike Festival Riva del Garda – erstmals ein UCI-Gravelrennen am Gardasee, mit WM-Qualifikation.",
+      "added": "2026-12-13"
     },
     {
       "id": "megamarsch-hannover-2027",
@@ -186,6 +160,20 @@
       "info": "Sechstägiges Gravel-Etappen-Event der Transalp-Macher (Saalfelden, Hochkönig, Flachau, Lungau). Premiere wurde auf 2027 verschoben, Termin noch nicht veröffentlicht.",
       "added": "2026-11-14",
       "area": "Alpen"
+    },
+    {
+      "id": "gravelei-suedsteiermark-2027",
+      "title": "Gravelei Südsteiermark",
+      "sport": "gravel",
+      "area": "Alpen",
+      "date": "2027-05-21",
+      "endDate": "2027-05-23",
+      "dateStatus": "bestätigt",
+      "location": "Gamlitz, Südsteiermark, Österreich",
+      "distance": "3 Strecken",
+      "url": "https://www.steiermark.com/de/Suedsteiermark/Urlaub-planen/Veranstaltungen/Gravelei-Suedsteiermark_ed_92062467",
+      "info": "Gravel-Wochenende durch das steirische Weinland mit drei Strecken; Zeitnahme freiwillig, eher Erlebnis als Rennen. Anmeldung über gravelei.com.",
+      "added": "2026-12-13"
     },
     {
       "id": "rennsteiglauf-2027",
@@ -266,20 +254,6 @@
       "added": "2026-11-14"
     },
     {
-      "id": "rad-race-one-twenty-2027",
-      "title": "Rad Race One Twenty",
-      "sport": "rad",
-      "area": "Alpen",
-      "date": "2027-06-12",
-      "endDate": "2027-06-13",
-      "dateStatus": "unbestätigt",
-      "location": "Allgäu & Bregenzerwald, Deutschland/Österreich",
-      "distance": "2 Etappen: 6,8 km EZF + 126 km / 2.230 hm",
-      "url": "https://www.tour-magazin.de/event/jedermann-rennen/rad-race-one-twenty-2027-solo/",
-      "info": "Zweitägiges Rennen mit Team-Zeitfahren zum Jochpass und Straßenrennen am zweiten Tag. 2027 erstmals auch für Solostarter mit eigener Wertung.",
-      "added": "2026-11-22"
-    },
-    {
       "id": "megamarsch-weserbergland-2027",
       "title": "Megamarsch Weserbergland",
       "sport": "wandern",
@@ -292,6 +266,20 @@
       "url": "https://running.life/de/termine/megamarsch-weserbergland",
       "info": "100 Kilometer in 24 Stunden durchs Weserbergland rund um Rinteln. Termin bisher nur aus einem Laufkalender, Details auf megamarsch.de prüfen.",
       "added": "2026-12-06"
+    },
+    {
+      "id": "rad-race-one-twenty-2027",
+      "title": "Rad Race One Twenty",
+      "sport": "rad",
+      "area": "Alpen",
+      "date": "2027-06-12",
+      "endDate": "2027-06-13",
+      "dateStatus": "unbestätigt",
+      "location": "Allgäu & Bregenzerwald, Deutschland/Österreich",
+      "distance": "2 Etappen: 6,8 km EZF + 126 km / 2.230 hm",
+      "url": "https://www.tour-magazin.de/event/jedermann-rennen/rad-race-one-twenty-2027-solo/",
+      "info": "Zweitägiges Rennen mit Team-Zeitfahren zum Jochpass und Straßenrennen am zweiten Tag. 2027 erstmals auch für Solostarter mit eigener Wertung.",
+      "added": "2026-11-22"
     },
     {
       "id": "ironman-klagenfurt-2027",
@@ -307,17 +295,18 @@
       "area": "Alpen"
     },
     {
-      "id": "ironman-hamburg-2027",
-      "title": "Ironman European Championship Hamburg",
-      "sport": "tri",
-      "area": "Deutschland",
-      "date": "2027-06-15",
-      "dateStatus": "offen",
-      "location": "Hamburg, Deutschland",
-      "distance": "3,8 / 180 / 42,2 km",
-      "url": "https://www.finishers.com/course/ironman-championnat-d-europe-hambourg",
-      "info": "Langdistanz-EM mitten in Hamburg mit Schwimmen in der Alster und flachem Radkurs; bisher nur „Anfang Juni“ angekündigt.",
-      "added": "2026-11-29"
+      "id": "alpentour-trophy-2027",
+      "title": "Alpentour Trophy",
+      "sport": "rad",
+      "area": "Alpen",
+      "date": "2027-06-17",
+      "endDate": "2027-06-20",
+      "dateStatus": "bestätigt",
+      "location": "Schladming, Steiermark, Österreich",
+      "distance": "4 Etappen / ca. 200 km / 8.500 hm",
+      "url": "https://www.steiermark.com/de/Schladming-Dachstein/Urlaub-planen/Veranstaltungen/Alpentour-Trophy_ed_75416179",
+      "info": "MTB-Etappenrennen (UCI S1) rund um Planai, Hauser Kaibling und Ramsau – Profis und Hobbyfahrer gemeinsam. Anmeldung seit 1. Oktober 2026 offen.",
+      "added": "2026-12-13"
     },
     {
       "id": "zugspitz-ultratrail-2027",
@@ -454,6 +443,19 @@
       "added": "2026-11-14"
     },
     {
+      "id": "hegau-gravel-2027",
+      "title": "Hegau Gravel",
+      "sport": "gravel",
+      "area": "Alpen",
+      "date": "2027-07-04",
+      "dateStatus": "unbestätigt",
+      "location": "Singen (Hohentwiel), Bodensee-Region, Baden-Württemberg, Deutschland",
+      "distance": "UCI Gravel World Series",
+      "url": "https://www.radsport-news.com/sport/sportnews_147403.htm",
+      "info": "UCI-Gravelrennen im Hegau nahe dem Bodensee mit Qualifikationsmöglichkeit für die Gravel-WM.",
+      "added": "2026-12-13"
+    },
+    {
       "id": "maratona-2027",
       "title": "Maratona dles Dolomites (40. Ausgabe)",
       "sport": "rad",
@@ -575,7 +577,8 @@
       "url": "https://www.salzkammergut-trophy.at",
       "info": "Legendärer, extrem harter MTB-Marathon – 2027 zum 30. Mal. Es gibt auch eine Gravel-Wertung.",
       "added": "2026-11-14",
-      "area": "Alpen"
+      "area": "Alpen",
+      "endDate": "2027-07-18"
     },
     {
       "id": "giro-delle-dolomiti-2027",
@@ -633,32 +636,6 @@
       "area": "Alpen"
     },
     {
-      "id": "rad-am-ring-2027",
-      "title": "Rad am Ring",
-      "sport": "rad",
-      "area": "Deutschland",
-      "date": "2027-07-24",
-      "dateStatus": "unbestätigt",
-      "location": "Nürburgring, Eifel, Rheinland-Pfalz",
-      "distance": "24-h-Rennen, Jedermann, Gravel",
-      "url": "https://www.intervals.icu/events/DE/cycling/",
-      "info": "Radfestival auf der Nordschleife mit 24-Stunden-Rennen und Gravel-Race. Anmeldung seit 8. Oktober offen; 2026 war früh ausverkauft.",
-      "added": "2026-11-15"
-    },
-    {
-      "id": "munich-triathlon-2027",
-      "title": "Munich Triathlon",
-      "sport": "tri",
-      "area": "Deutschland",
-      "date": "2027-07-25",
-      "dateStatus": "bestätigt",
-      "location": "Olympiapark, München, Bayern, Deutschland",
-      "distance": "Sprint & Olympische Distanz",
-      "url": "https://www.olympiapark.de/en/events/munich-triathlon-2027-n6124",
-      "info": "Premiere im Olympiapark mit Schwimmen im Olympiasee und Laufstrecke über den Olympiaberg. Anmeldung über munich-triathlon.com.",
-      "added": "2026-11-22"
-    },
-    {
       "id": "ischgl-ironbike-2027",
       "title": "Ischgl Ironbike",
       "sport": "rad",
@@ -686,17 +663,18 @@
       "added": "2026-11-22"
     },
     {
-      "id": "ironman703-zell-2027",
-      "title": "IRONMAN 70.3 Zell am See-Kaprun",
-      "sport": "tri",
-      "date": "2027-08-29",
-      "dateStatus": "unbestätigt",
-      "location": "Zell am See, Salzburg, Österreich",
-      "distance": "Mitteldistanz 1,9 / 90 / 21,1 km",
-      "url": "https://www.hdsports.org/running/triathlon-europe",
-      "info": "Mitteldistanz vor Bergkulisse am Zeller See.",
-      "added": "2026-11-14",
-      "area": "Alpen"
+      "id": "matterhorn-ultraks-2027",
+      "title": "Matterhorn Ultraks",
+      "sport": "trail",
+      "area": "Alpen",
+      "date": "2027-08-20",
+      "endDate": "2027-08-22",
+      "dateStatus": "bestätigt",
+      "location": "Zermatt, Wallis, Schweiz",
+      "distance": "19–49 km / bis 3.600 hm",
+      "url": "https://www.myswitzerland.com/en/experiences/events/trek-matterhorn-ultraks/",
+      "info": "Trail-Klassiker unter dem Matterhorn mit Strecken über Gornergrat und Hängebrücke; die Extreme-Strecke zählt zur Skyrunner World Series. Auch Staffel und Nacht-Vertical.",
+      "added": "2026-12-13"
     },
     {
       "id": "oetztaler-2027",
@@ -710,6 +688,19 @@
       "info": "Der Klassiker über Kühtai, Brenner, Jaufenpass und Timmelsjoch. Startplätze sehr begehrt, meist per Verlosung.",
       "added": "2026-11-14",
       "area": "Alpen"
+    },
+    {
+      "id": "mammutmarsch-berlin-2027",
+      "title": "Mammutmarsch Berlin",
+      "sport": "wandern",
+      "area": "Deutschland",
+      "date": "2027-09-04",
+      "dateStatus": "unbestätigt",
+      "location": "Erkner bei Berlin → Gusow, Brandenburg, Deutschland",
+      "distance": "100 km in 24 h (auch 75 km)",
+      "url": "https://www.hdsports.org/laufen/mammutmarsch",
+      "info": "Der Ur-Mammutmarsch: 100 km in 24 Stunden vom Berliner Stadtrand an Müggelsee vorbei bis fast an die Oder. Anmeldung nur über den Veranstalter.",
+      "added": "2026-12-13"
     },
     {
       "id": "triathlon-wm-hamburg-2027",
@@ -805,6 +796,20 @@
       "url": "https://www.berlin.de/en/events/10337131-2842498-berlinmarathon.en.html",
       "info": "World Marathon Major und einer der schnellsten Marathons der Welt. Die Lotterie lief bis 12.11.2026, Ergebnisse am 3.12.2026.",
       "added": "2026-11-14"
+    },
+    {
+      "id": "black-forest-trailrun-masters-2027",
+      "title": "Black Forest Trailrun Masters",
+      "sport": "trail",
+      "area": "Deutschland",
+      "date": "2027-10-02",
+      "endDate": "2027-10-03",
+      "dateStatus": "unbestätigt",
+      "location": "Elzach, Schwarzwald, Baden-Württemberg, Deutschland",
+      "distance": "2 Etappen / 94 km / 3.550 hm",
+      "url": "https://gotrail.run/de/termine/black-forest-trailrun-masters",
+      "info": "Zweitägiger Etappen-Trail im Elztal (55,8 + 38,5 km); die Einzelstrecken lassen sich auch separat laufen. Frühbucherpreise über Race Result.",
+      "added": "2026-12-13"
     }
   ]
 }
