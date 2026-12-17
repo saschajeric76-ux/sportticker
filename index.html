@@ -310,6 +310,15 @@ a.link{color:var(--accent);display:inline-flex;align-items:center}
 .ai-box b .i{color:var(--accent)}
 .toast{border-radius:11px}
 .date{align-self:flex-start}
+.bk-banner{display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:0 0 0 1px var(--line) inset;border-left:4px solid var(--signal);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.bk-banner b{display:block;font-size:15px}
+.bk-banner .sub{display:block;font-size:13.5px}
+.bk-status{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:500;color:var(--reg);margin:8px 0 12px}
+.bk-status.due{color:var(--warn)}
+.bk-status .i{margin:0}
+.bk-opt{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:12px}
+.bk-opt input{width:20px;height:20px;accent-color:var(--accent)}
+.info .btn .i{margin-right:.45em}
 .info p.wn{position:relative;padding-left:16px}
 .info p.wn::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:2px;background:var(--accent)}
 .hol-banner{display:flex;align-items:center}
@@ -1147,6 +1156,7 @@ const MODULES = [
       const teaser = sl.length ? `<div class="sugg-teaser" id="suggTeaser"><span class="big">${I("sparkle")}</span><div style="flex:1"><b>${sl.length} Vorschläge für dich</b>
         <span class="sub">${sn ? sn+" neu · " : ""}in Deutschland und den Alpen</span></div><span style="font-size:20px;color:var(--muted)">›</span></div>` : "";
       root.innerHTML = `
+        ${BACKUP.due() ? `<div class="bk-banner">${I("import","nic")}<div style="flex:1"><b>Zeit für eine Sicherung</b><span class="sub">${esc(BACKUP.statusText())}</span></div><button class="btn small primary" id="bkNow">Sichern</button></div>` : ""}
         ${teaser}
         ${notices.length ? `<h2>Hinweise</h2>${notices.map(x=>`<div class="notice" data-id="${esc(x.e.id)}">${I(x.ic||"bell","nic")}<div>${x.html}</div></div>`).join("")}` : ""}
         ${chipsHTML()}
@@ -1155,6 +1165,7 @@ const MODULES = [
         ${past.length ? `<h2>Vergangen</h2>${past.map(cardHTML).join("")}` : ""}`;
       bindChips(root); bindCards(root);
       const st = $("#suggTeaser"); if(st) st.onclick = openSuggestions;
+      const bn = $("#bkNow"); if(bn) bn.onclick = () => BACKUP.saveFile();
     }
   },
   {
@@ -1342,15 +1353,28 @@ const MODULES = [
         <h2>Auf den Home-Bildschirm</h2>
         <div class="info">
           <p>In Safari unten auf <b>Teilen</b> ${I("share")}tippen → <b>„Zum Home-Bildschirm“</b>. Danach startet „Mein Sportticker“ wie eine App.</p>
+          <p><b>Wichtig:</b> Entfernst du das Symbol wieder vom Home-Bildschirm, löscht das iPhone alle Daten der App. Speichere vorher eine Sicherung.</p>
         </div>
-        <h2>Daten &amp; Sicherung</h2>
+        <h2>Datensicherung</h2>
         <div class="info">
-          <p>Deine Einträge sind auf diesem iPhone gespeichert. ${n} Veranstaltung${n===1?"":"en"} vorhanden.</p>
-          <p>Erstelle ab und zu eine Sicherung – z. B. in die Notizen-App einfügen. Deine Trainingsdaten (Labortests, Aktivitäten) sind mit drin. Gespeicherte Tickets und GPX-Routen sind nicht in der Sicherung enthalten.</p>
-          <div class="actions"><button class="btn small" id="backup" ${n||TR.data.tests.length||TR.data.acts.length?"":"disabled"}>Sicherung kopieren</button></div>
+          <p>Deine Daten liegen nur auf diesem iPhone: ${n} Veranstaltung${n===1?"":"en"}${TR.data.acts.length?`, ${TR.data.acts.length} Aktivität${TR.data.acts.length===1?"":"en"}`:""}${TR.data.tests.length?`, ${TR.data.tests.length} Labortest${TR.data.tests.length===1?"":"s"}`:""}.</p>
+          <div class="bk-status ${BACKUP.due()?"due":""}">${I(BACKUP.due()?"bell":"check")}<span>${esc(BACKUP.statusText())}</span></div>
+          <div class="actions" style="justify-content:flex-start"><button class="btn primary" id="bkSave" ${BACKUP.hasData()?"":"disabled"}>${I("share")}Sicherung speichern</button></div>
+          <label class="bk-opt"><input type="checkbox" id="bkFiles" ${BACKUP.cfg.files?"checked":""}> Tickets und GPX-Routen mitsichern</label>
+          <label class="field" style="margin:10px 0 4px"><span>An Sicherung erinnern</span>
+            <select id="bkInterval">${[[3,"alle 3 Tage"],[7,"jede Woche"],[14,"alle 2 Wochen"],[30,"jeden Monat"],[0,"nie"]].map(([v,t])=>`<option value="${v}" ${BACKUP.cfg.interval===v?"selected":""}>${t}</option>`).join("")}</select></label>
+          <p class="sub" style="margin-top:8px">Im Teilen-Menü <b>„In Dateien sichern“</b> → <b>iCloud Drive</b> wählen. Dann ist die Sicherung auch auf einem neuen iPhone da. Ganz ohne dein Zutun darf eine Web-App auf dem iPhone keine Dateien speichern – deshalb erinnert dich der Sportticker, sobald sich seit der letzten Sicherung etwas geändert hat.</p>
         </div>
         <div class="info">
-          <p><b>Sicherung einspielen</b> – kopierten Text hier einfügen:</p>
+          <p><b>Sicherung wiederherstellen</b></p>
+          <p class="sub">Vorhandene Einträge bleiben erhalten, gleiche Einträge werden aktualisiert.</p>
+          <div class="actions" style="justify-content:flex-start"><button class="btn" id="bkRestore">${I("import")}Aus Datei wiederherstellen</button></div>
+          <input type="file" id="bkFile" style="display:none">
+        </div>
+        <div class="info">
+          <p><b>Sicherung als Text</b> – zum Einfügen in Notizen oder Nachrichten (ohne Tickets und GPX-Routen).</p>
+          <div class="actions" style="justify-content:flex-start"><button class="btn small" id="backup" ${n||TR.data.tests.length||TR.data.acts.length?"":"disabled"}>Sicherung kopieren</button></div>
+          <p style="margin-top:10px">Kopierte Sicherung hier einfügen:</p>
           <label class="field" style="margin:8px 0"><textarea id="importText" placeholder="[ { … } ]"></textarea></label>
           <div class="actions"><button class="btn small" id="importBtn">Importieren</button></div>
         </div>
@@ -1360,9 +1384,23 @@ const MODULES = [
         if(!list.length) return toast("Keine kommenden Veranstaltungen.");
         saveICS(list, "sportticker.ics");
       };
+      $("#bkSave").onclick = () => BACKUP.saveFile();
+      $("#bkFiles").onchange = ev => { BACKUP.cfg.files = ev.target.checked; BACKUP.save(); };
+      $("#bkInterval").onchange = ev => { BACKUP.cfg.interval = +ev.target.value; BACKUP.save(); render(); };
+      $("#bkRestore").onclick = () => $("#bkFile").click();
+      $("#bkFile").onchange = async ev => {
+        const f = ev.target.files && ev.target.files[0]; ev.target.value = "";
+        if(!f) return;
+        try{ await BACKUP.restore(JSON.parse(await f.text())); }
+        catch{ toast("Das ist keine gültige Sicherungsdatei."); }
+      };
       $("#importBtn").onclick = () => {
         const raw = $("#importText").value.trim();
         if(!raw) return toast("Bitte zuerst die Sicherung einfügen.");
+        try{ BACKUP.restore(JSON.parse(raw)).catch(()=>toast("Das ist keine gültige Sicherung.")); }
+        catch{ toast("Das ist keine gültige Sicherung."); }
+      };
+      const _oldImport = raw => {
         try{
           const data = JSON.parse(raw);
           const list = Array.isArray(data) ? data : (data.events || []);
@@ -1379,7 +1417,7 @@ const MODULES = [
           const r = STORE.importList(list);
           toast(`${r.added} neu, ${r.updated} aktualisiert`+(tr?`, ${tn} Trainingseinträge.`:"."));
         }catch{ toast("Das ist keine gültige Sicherung."); }
-      };
+      }; void _oldImport;
       $("#editTpl").onclick = openTemplateEditor;
       $("#whatsNew").onclick = () => showWhatsNew(0);
       $("#suggToggle").onclick = () => { SUGG.enabled = !SUGG.enabled; try{ localStorage.setItem("sportticker.sugg.enabled", SUGG.enabled?"1":"0"); }catch{} render(); };
@@ -1999,6 +2037,91 @@ const TICKETS = {
   put(id, v){ return this.run("readwrite", st=>st.put(v, id)); },
   del(id){ return this.run("readwrite", st=>st.delete(id)).catch(()=>{}); }
 };
+/* ---------- Datensicherung als Datei ---------- */
+const BACKUP = {
+  KEY: "sportticker.backup.v1",
+  cfg: (()=>{ let c = null; try{ c = JSON.parse(localStorage.getItem("sportticker.backup.v1")); }catch{}
+    return Object.assign({last:0, hash:"", interval:7, files:true}, c||{}); })(),
+  save(){ try{ localStorage.setItem(this.KEY, JSON.stringify(this.cfg)); }catch{} },
+  core(){ return {app:"sportticker", version:5, created:new Date().toISOString(), events:STORE.events, packTemplate:PACK.tpl, training:TR.data}; },
+  hash(){ const t = JSON.stringify([STORE.events, PACK.tpl, TR.data]); let h = 0;
+    for(let i=0;i<t.length;i++) h = (h*31 + t.charCodeAt(i))|0; return t.length+":"+h; },
+  hasData(){ return STORE.events.length>0 || TR.data.tests.length>0 || TR.data.acts.length>0; },
+  daysSince(){ return this.cfg.last ? Math.floor((Date.now()-this.cfg.last)/86400000) : null; },
+  due(){
+    if(!this.hasData() || !this.cfg.interval) return false;
+    if(!this.cfg.last) return true;
+    return this.daysSince() >= this.cfg.interval && this.hash() !== this.cfg.hash;
+  },
+  statusText(){
+    const d = this.daysSince();
+    if(d===null) return "Noch keine Sicherung gespeichert.";
+    const when = d===0 ? "heute" : d===1 ? "gestern" : `vor ${d} Tagen`;
+    const changed = this.hash() !== this.cfg.hash;
+    return `Letzte Sicherung ${when}` + (changed ? " – seitdem gibt es Änderungen." : " – alles gesichert.");
+  },
+  async collectFiles(){
+    const out = [];
+    const toData = b => new Promise((res,rej)=>{ const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+    for(const e of STORE.events){
+      for(const key of [e.hasTicket ? e.id : null, e.hasGpx ? e.id+":gpx" : null]){
+        if(!key) continue;
+        let v = null; try{ v = await TICKETS.get(key); }catch{}
+        if(v && v.blob) out.push({key, type:v.type||v.blob.type, name:v.name||"", added:v.added||0, data: await toData(v.blob)});
+      }
+    }
+    return out;
+  },
+  async saveFile(){
+    if(!this.hasData()) return toast("Noch nichts zu sichern.");
+    const data = this.core();
+    if(this.cfg.files){ try{ data.files = await this.collectFiles(); }catch{ data.files = []; } }
+    const name = `Sportticker-Sicherung-${todayStr()}.json`;
+    const file = new File([JSON.stringify(data)], name, {type:"application/json"});
+    const hash = this.hash();
+    const done = () => { this.cfg.last = Date.now(); this.cfg.hash = hash; this.save(); render(); toast("Sicherung gespeichert"); };
+    try{
+      if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name}); done(); return; }
+    }catch(err){ if(err && err.name==="AbortError"){ toast("Sicherung abgebrochen."); return; } }
+    const url = URL.createObjectURL(file), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000); done();
+  },
+  async restore(data){
+    const list = Array.isArray(data) ? data : (data && data.events || []);
+    const tr = !Array.isArray(data) && data && data.training && Array.isArray(data.training.tests) ? data.training : null;
+    if(!Array.isArray(list) || (!list.length && !tr)) throw new Error("leer");
+    if(!Array.isArray(data) && data.packTemplate){ PACK.tpl = data.packTemplate; PACK.save(); }
+    let tn = 0;
+    if(tr){
+      const ids = new Set(TR.data.tests.map(t=>t.id)), aids = new Set(TR.data.acts.map(a=>a.id));
+      for(const t of tr.tests){ if(t && t.id && t.datum && t.vt1 && t.vt2 && Array.isArray(t.hfB)){ if(ids.has(t.id)) TR.data.tests = TR.data.tests.map(x=>x.id===t.id?t:x); else TR.data.tests.push(t); tn++; } }
+      for(const a of (tr.acts||[])){ if(a && a.id && a.date){ if(aids.has(a.id)) TR.data.acts = TR.data.acts.map(x=>x.id===a.id?a:x); else TR.data.acts.push(a); tn++; } }
+      TR.save();
+    }
+    const r = STORE.importList(list);
+    let fn = 0;
+    const files = !Array.isArray(data) && Array.isArray(data.files) ? data.files : [];
+    for(const f of files){
+      try{
+        if(!f || !f.key || typeof f.data !== "string") continue;
+        const id = String(f.key).replace(/:gpx$/, "");
+        if(!STORE.events.some(e=>e.id===id)) continue;
+        const blob = await (await fetch(f.data)).blob();
+        await TICKETS.put(f.key, {blob, type:f.type||blob.type, name:f.name||"", added:f.added||Date.now()}); fn++;
+      }catch{}
+    }
+    if(files.length){
+      // Kennzeichen an den Einträgen passend zu den wiederhergestellten Dateien setzen
+      for(const e of STORE.events){
+        const t = files.some(f=>f && f.key===e.id), g = files.some(f=>f && f.key===e.id+":gpx");
+        if((t && !e.hasTicket) || (g && !e.hasGpx)) STORE.save({...e, hasTicket: e.hasTicket||t, hasGpx: e.hasGpx||g});
+      }
+    }
+    render();
+    toast(`${r.added} neu, ${r.updated} aktualisiert`+(tn?`, ${tn} Trainingseinträge`:"")+(fn?`, ${fn} Datei${fn===1?"":"en"}`:"")+".");
+  }
+};
 async function compressImage(file){
   const url = URL.createObjectURL(file);
   try{
@@ -2156,11 +2279,17 @@ function aiApply(text){
 }
 
 /* ---------- Was ist neu ---------- */
-const APP_VERSION = 13;
+const APP_VERSION = 14;
 const IS_PREVIEW = true; // Vorabversion – nach dem Testen auf false setzen
 const BETA = () => IS_PREVIEW ? `<span class="pill beta">Vorabversion</span>` : "";
 const SEEN_KEY = "sportticker.seenVersion";
 const CHANGELOG = [
+  {v:14, date:"18.12.2026", items:[
+    "Datensicherung als Datei: unter Mehr → Datensicherung mit einem Tipp speichern, am besten in iCloud Drive",
+    "Tickets und GPX-Routen werden jetzt mitgesichert",
+    "Erinnerung auf der Übersicht, wenn eine Sicherung fällig ist – einstellbar von alle 3 Tage bis monatlich",
+    "Aus Datei wiederherstellen, z. B. nach einem neuen iPhone",
+    "Hinweis: Wird das Symbol vom Home-Bildschirm entfernt, löscht das iPhone die Daten – vorher sichern"]},
   {v:13, date:"17.12.2026", items:[
     "Neues Design: klarere Schrift, ruhigere Farben und eigene Icons statt Emojis",
     "Dunkelmodus passend zum neuen Look",
@@ -2225,6 +2354,7 @@ function showWhatsNew(sinceVersion){
   $("#wnOk").onclick = closeEditor;
   $("#backdrop").classList.add("open"); $("#sheet").classList.add("open");
 }
+try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch{}
 function checkWhatsNew(){
   let seen = null;
   try{ seen = localStorage.getItem(SEEN_KEY); }catch{}
