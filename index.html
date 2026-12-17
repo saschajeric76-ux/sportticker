@@ -1574,7 +1574,8 @@ const stageDate = (start, i) => { if(!start) return ""; const d = parse(start); 
 const numTxt = v => { const n = parseFloat(String(v||"").replace(",", ".")); return isFinite(n) ? n : 0; };
 function syncStages(){
   const box = $("#stageList"); if(!box || !editing) return editing ? editing.stages : [];
-  editing.stages = [...box.querySelectorAll(".stage")].map(el => ({
+  const old = editing.stages || [];
+  editing.stages = [...box.querySelectorAll(".stage")].map((el,i) => ({...(old[+el.dataset.i]||{}),
     stay: el.querySelector(".st-stay").value.trim(), km: el.querySelector(".st-km").value.trim(),
     hm: el.querySelector(".st-hm").value.trim(), note: el.querySelector(".st-note").value.trim()}));
   return editing.stages;
@@ -1645,8 +1646,46 @@ function renderGpxArea(){
     box.innerHTML = `<div class="ticket-box"><div class="thumb">🗺</div><div style="flex:1;min-width:0"><b>Route gespeichert</b>
         <div class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.gpxName||"route.gpx")}</div>${info?`<div class="sub">${esc(info)}</div>`:""}</div></div>
       <div class="maprow" style="margin-top:0"><button class="btn small primary" id="gShare">📤 Route öffnen / teilen</button>
-        <button class="btn small" id="gAdd">Ersetzen</button><button class="btn small danger" id="gDel">Entfernen</button></div>`;
+        <button class="btn small" id="gAdd">Ersetzen</button><button class="btn small danger" id="gDel">Entfernen</button></div>
+      <div class="ai-box" id="planBox">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <b style="font-size:14px">✨ Etappen aus Route vorschlagen</b></div>
+        <div class="step">Teilt die Route gleichmäßig auf die Tage auf – mit Kilometern und Höhenmetern pro Tag. Liegt ein Campingplatz-Wegpunkt aus der GPX-Datei in der Nähe, endet die Etappe dort.</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px">Tage <input id="planDays" type="number" inputmode="numeric" min="1" max="30" value="${planDefaultDays()}" style="width:64px;border:0;border-radius:10px;padding:8px;background:var(--bg);box-shadow:0 0 0 1px var(--line) inset;font-size:15px"></label>
+          <button class="btn small primary" id="planGo">Aufteilen</button></div>
+        <div id="planConfirm"></div>
+        <div id="campBox" style="display:${(e.stages||[]).some(x=>x.lat)?"block":"none"}">
+          <div class="step" style="margin-top:12px"><b>🏕 Campingplätze finden</b> <span class="pill beta">Beta</span><br>Claude sucht passende Plätze an jedem Etappenende (auch ein paar km abseits).</div>
+          <button class="btn small primary" id="campStart">🤖 Mit Claude suchen</button>
+          <div id="campStep2" style="display:none">
+            <div class="step"><b>Schritt 2:</b> In Claude den Block mit „ETAPPEN“ kopieren, zurückkommen und tippen:</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="campPaste">📋 Antwort einfügen</button>
+              <button class="btn small" id="campManual">Text selbst einfügen</button></div>
+            <div id="campManualBox" style="display:none"><textarea id="campText" placeholder="Antwort von Claude hier einfügen …"></textarea>
+              <div class="actions" style="margin-top:6px"><button class="btn small primary" id="campApply">Übernehmen</button></div></div>
+          </div>
+        </div>
+      </div>`;
     $("#gShare").onclick = () => shareGpx(e.id);
+    $("#planGo").onclick = () => {
+      const days = Math.round(+$("#planDays").value);
+      if(!(days>=1 && days<=30)) return toast("Bitte 1 bis 30 Tage eingeben.");
+      syncStages();
+      if(editing.stages.some(x=>x.stay||x.km||x.hm||x.note)){
+        $("#planConfirm").innerHTML = `<div class="step">Deine bisherigen Etappen werden ersetzt.</div>
+          <div style="display:flex;gap:8px"><button class="btn small" id="pcNo">Abbrechen</button><button class="btn small danger" id="pcYes">Ersetzen</button></div>`;
+        $("#pcNo").onclick = () => $("#planConfirm").innerHTML = "";
+        $("#pcYes").onclick = () => { $("#planConfirm").innerHTML = ""; planStages(days); };
+      } else planStages(days);
+    };
+    $("#campStart").onclick = campStart;
+    $("#campPaste").onclick = async () => {
+      try{ campApply(await navigator.clipboard.readText()); }
+      catch{ $("#campManualBox").style.display = "block"; toast("Bitte die Antwort unten einfügen."); }
+    };
+    $("#campManual").onclick = () => { $("#campManualBox").style.display = "block"; setTimeout(()=>$("#campText").focus(),50); };
+    $("#campApply").onclick = () => campApply($("#campText").value);
     $("#gDel").onclick = async () => {
       await TICKETS.del(e.id+":gpx"); Object.assign(e, {hasGpx:false, gpxName:"", gpxKm:0, gpxHm:0});
       const stored = STORE.events.find(x=>x.id===e.id);
@@ -1667,6 +1706,114 @@ async function shareGpx(id){
   const url = URL.createObjectURL(file), a = document.createElement("a");
   a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 60000);
+}
+function planDefaultDays(){
+  const st = $("#f_date") ? $("#f_date").value : editing.date, en = $("#f_end") ? $("#f_end").value : editing.endDate;
+  if(st && en && en > st) return Math.round((parse(en)-parse(st))/86400000)+1;
+  if(editing.stages && editing.stages.length) return editing.stages.length;
+  return Math.max(1, Math.round((editing.gpxKm||0)/110));
+}
+function gpxTrack(text){
+  const doc = new DOMParser().parseFromString(text, "application/xml");
+  let pts = [...doc.getElementsByTagName("trkpt")]; if(!pts.length) pts = [...doc.getElementsByTagName("rtept")];
+  const R = 6371, rad = x => x*Math.PI/180;
+  const dist = (a,b) => { const dla = rad(b[0]-a[0]), dlo = rad(b[1]-a[1]);
+    const h = Math.sin(dla/2)**2 + Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dlo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+  const P = [], C = [], E = []; let c = 0;
+  for(const p of pts){
+    const q = [+p.getAttribute("lat"), +p.getAttribute("lon")];
+    if(P.length) c += dist(P[P.length-1], q);
+    P.push(q); C.push(c);
+    const ee = p.getElementsByTagName("ele")[0]; E.push(ee ? parseFloat(ee.textContent) : NaN);
+  }
+  const W = [...doc.getElementsByTagName("wpt")].map(w => {
+    const nm = w.getElementsByTagName("name")[0], sy = w.getElementsByTagName("sym")[0];
+    return {lat:+w.getAttribute("lat"), lon:+w.getAttribute("lon"), name: nm ? nm.textContent.trim() : "", sym: sy ? sy.textContent.trim() : ""};
+  });
+  return {P, C, E, W, dist};
+}
+async function planStages(days){
+  let g = null; try{ g = await TICKETS.get(editing.id+":gpx"); }catch{}
+  if(!g || !g.blob) return toast("Keine Route gespeichert.");
+  const T = gpxTrack(await g.blob.text());
+  if(T.P.length < 2) return toast("Die Route enthält keine Streckenpunkte.");
+  const total = T.C[T.C.length-1], target = total/days;
+  // Campingplatz-Wegpunkte auf die Strecke legen
+  const isCamp = w => /camp|zelt|caravan|biwak|bivouac|platz/i.test(w.name+" "+w.sym);
+  const camps = [];
+  for(const w of T.W){
+    if(!isCamp(w)) continue;
+    let bi = 0, bd = 1e9;
+    for(let i=0;i<T.P.length;i+=Math.max(1,Math.floor(T.P.length/4000))){ const d = T.dist([w.lat,w.lon], T.P[i]); if(d<bd){ bd = d; bi = i; } }
+    if(bd <= 8) camps.push({...w, km:T.C[bi], idx:bi, off:bd});
+  }
+  const idxAt = km => { let lo = 0, hi = T.C.length-1; while(lo<hi){ const m = (lo+hi)>>1; if(T.C[m] < km) lo = m+1; else hi = m; } return lo; };
+  const cuts = []; let prev = 0;
+  for(let k=1;k<days;k++){
+    let want = prev + (total-prev)/(days-k+1), cut = {idx: idxAt(want)};
+    const near = camps.filter(c => c.km > prev+10 && Math.abs(c.km-want) <= target*0.2).sort((a,b)=>Math.abs(a.km-want)-Math.abs(b.km-want))[0];
+    if(near) cut = {idx: near.idx, camp: near};
+    cuts.push(cut); prev = T.C[cut.idx];
+  }
+  cuts.push({idx: T.P.length-1});
+  const stages = []; let s0 = 0;
+  for(const cut of cuts){
+    let hm = 0, pe = null;
+    for(let i=s0;i<=cut.idx;i++){ const e = T.E[i]; if(isFinite(e)){ if(pe!=null && e>pe) hm += e-pe; pe = e; } }
+    const km = T.C[cut.idx]-T.C[s0], last = cut.idx === T.P.length-1;
+    const [lat, lon] = T.P[cut.idx];
+    stages.push({km: String(Math.round(km)), hm: String(Math.round(hm/50)*50), lat: +lat.toFixed(5), lon: +lon.toFixed(5),
+      routeKm: Math.round(T.C[cut.idx]),
+      stay: cut.camp ? cut.camp.name.replace(/^(etappe\s*\d+\s*ziel|alternative[^:]*)\s*:\s*/i,"") : "",
+      note: cut.camp && cut.camp.off >= 1 ? `ca. ${Math.round(cut.camp.off)} km Luftlinie abseits der Route` : (last ? "" : "")});
+    s0 = cut.idx;
+  }
+  editing.stages = stages;
+  const en = $("#f_end"), st = $("#f_date");
+  if(en && st && st.value && days>1 && !en.value) en.value = stageDate(st.value, days-1);
+  renderStages();
+  $("#campBox").style.display = days>1 ? "block" : "none";
+  toast(`${days} Etappe${days===1?"":"n"} angelegt – bitte prüfen und sichern.`);
+}
+function campPrompt(){
+  const list = editing.stages, start = $("#f_date") ? $("#f_date").value : editing.date;
+  const lines = list.slice(0,-1).map((x,i) => `Etappe ${i+1}${start?" ("+fmtShort(stageDate(start,i))+")":""}: endet nach ${x.km} km bei Koordinate ${x.lat}, ${x.lon}${x.stay?" – bisher eingetragen: "+x.stay:""}`).join("\n");
+  const month = start ? MONTHS[parse(start).getMonth()]+" "+parse(start).getFullYear() : "";
+  return `Hallo Claude! Ich plane eine mehrtägige Rad-Tour (Bikepacking) und suche an jedem Etappenende einen Campingplatz zum Zelten. Er darf ein paar Kilometer abseits liegen (max. ca. 10 km).${month?" Die Tour ist im "+month+" – der Platz sollte dann geöffnet sein.":""}
+
+${lines}
+
+Such bitte für jede Etappe den am besten passenden Campingplatz (Zelte erlaubt, möglichst nah an der Koordinate) und nenne eine Alternative. Prüfe Name, Adresse und Öffnungszeiten im Web und erfinde nichts.
+
+Antworte bitte am Ende mit diesem einen Block – gültiges JSON in einer Zeile, ein Eintrag pro Etappe in derselben Reihenfolge. Er wird in meine App „Mein Sportticker“ eingefügt:
+ETAPPEN {"stages":[{"stay":"Name, Adresse","note":"Abstand zur Route, Öffnungszeiten, Alternative"}]}`;
+}
+function campStart(){
+  syncStages();
+  if(editing.stages.length < 2 || !editing.stages.some(x=>x.lat)) return toast("Bitte zuerst die Etappen aus der Route vorschlagen lassen.");
+  const prompt = campPrompt();
+  try{ navigator.clipboard && navigator.clipboard.writeText(prompt).catch(()=>{}); }catch{}
+  const a = document.createElement("a");
+  a.href = "https://claude.ai/new?q=" + encodeURIComponent(prompt); a.target = "_blank"; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  $("#campStep2").style.display = "block";
+}
+function campApply(text){
+  let t = String(text||"").replace(/[“”„]/g,'"').replace(/[‘’]/g,"'").replace(/```(json)?/g,"");
+  const i = t.lastIndexOf("ETAPPEN"); if(i>=0) t = t.slice(i+7);
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  let d = null; try{ d = a>=0 && b>a ? JSON.parse(t.slice(a,b+1)) : null; }catch{}
+  if(!d || !Array.isArray(d.stages)) return toast("Das sieht nicht nach der Antwort von Claude aus. Bitte den ganzen ETAPPEN-Block kopieren.");
+  syncStages();
+  let n = 0;
+  d.stages.forEach((x,i) => {
+    const s = editing.stages[i]; if(!s || i === editing.stages.length-1 || !x) return;
+    if(x.stay && String(x.stay).trim()){ s.stay = String(x.stay).trim(); n++; }
+    if(x.note && String(x.note).trim() && !String(s.note||"").includes(String(x.note).trim())) s.note = [s.note, String(x.note).trim()].filter(Boolean).join(" · ");
+  });
+  renderStages();
+  $("#campManualBox").style.display = "none"; $("#campText").value = "";
+  toast(n ? `${n} Übernachtung${n===1?"":"en"} eingetragen – bitte prüfen und sichern.` : "Keine Campingplätze in der Antwort gefunden.");
 }
 function todayStage(e){
   if(!Array.isArray(e.stages) || !e.stages.length) return null;
@@ -1919,11 +2066,16 @@ function aiApply(text){
 }
 
 /* ---------- Was ist neu ---------- */
-const APP_VERSION = 11;
+const APP_VERSION = 12;
 const IS_PREVIEW = true; // Vorabversion – nach dem Testen auf false setzen
 const BETA = () => IS_PREVIEW ? `<span class="pill beta">Vorabversion</span>` : "";
 const SEEN_KEY = "sportticker.seenVersion";
 const CHANGELOG = [
+  {v:12, date:"17.12.2026", items:[
+    "✨ Etappen aus Route vorschlagen: Anzahl der Tage wählen – der Sportticker teilt deine GPX-Route gleichmäßig auf und rechnet Kilometer und Höhenmeter pro Tag aus",
+    "🏕 Liegen Campingplatz-Wegpunkte in der GPX-Datei, enden die Etappen nach Möglichkeit dort",
+    "🤖 Campingplätze mit Claude suchen (Beta): Claude bekommt die Etappenenden, sucht passende Plätze und du fügst die Antwort mit einem Tipp ein",
+    "🗺 So geht’s mit Komoot: Tour als GPX exportieren → neuer Eintrag → „+ GPX-Route hinzufügen“ → „Aufteilen“"]},
   {v:11, date:"17.12.2026", items:[
     "🗺 Etappen: Für Touren und Etappenrennen pro Tag Kilometer, Höhenmeter, Übernachtung und Notiz eintragen – das Datum jeder Etappe ergibt sich automatisch",
     "🏕 Jede Übernachtung mit „In Karten zeigen“ und „Route“",
