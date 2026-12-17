@@ -5,37 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sportticker">
-<meta name="theme-color" content="#ff5a1f">
+<meta name="theme-color" content="#eef0ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121614" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-180.png?v=3">
+<link rel="apple-touch-icon" href="icon-180.png?v=4">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Mein Sportticker</title>
 <style>
 :root{
-  --bg:#f4f5f7; --card:#ffffff; --text:#14171c; --muted:#6b7280; --line:#e5e7eb;
-  --accent:#ff5a1f; --accent-soft:#ffe9e0;
-  --watch:#2563eb; --watch-soft:#e0eaff;
-  --reg:#16a34a; --reg-soft:#dcfce7;
-  --done:#6b7280; --done-soft:#eceef1;
-  --warn:#b45309; --warn-soft:#fef3c7;
-  --radius:16px;
-  --hol:#dc2626; --hol-soft:#fdecec;
+  --bg:#eef0ec; --card:#ffffff; --text:#1c211f; --muted:#646c67; --line:#dbdfd9;
+  --accent:#0d5c6b; --accent-soft:#dcebed; --signal:#f2c230;
+  --watch:#41608f; --watch-soft:#e3e9f3;
+  --reg:#2e7a4e; --reg-soft:#e0efe5;
+  --done:#6c736f; --done-soft:#e6e9e5;
+  --warn:#9a6200; --warn-soft:#fbf0d2;
+  --radius:14px;
+  --hol:#b8362b; --hol-soft:#f8e4e1;
+  --display:"Barlow Condensed","Barlow",-apple-system,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#0e1116; --card:#181c23; --text:#eef0f3; --muted:#9aa3af; --line:#2a303a;
-    --accent:#ff6b35; --accent-soft:#3a2219;
-    --watch:#7aa7ff; --watch-soft:#1c2a47;
-    --reg:#4ade80; --reg-soft:#173323;
-    --done:#9aa3af; --done-soft:#262b33;
-    --warn:#fbbf24; --warn-soft:#3a2e12;
-    --hol:#f87171; --hol-soft:#3a1d1d;
+    --bg:#121614; --card:#1b201e; --text:#eceeea; --muted:#9aa29d; --line:#2b312e;
+    --accent:#5cb8c7; --accent-soft:#16343a; --signal:#f2c230;
+    --watch:#8eaad6; --watch-soft:#1f2a3b;
+    --reg:#6fc08f; --reg-soft:#18301f;
+    --done:#9aa29d; --done-soft:#262c29;
+    --warn:#e9b44c; --warn-soft:#33290f;
+    --hol:#ec8a7f; --hol-soft:#3a1f1c;
   }
 }
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600 800;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:400 600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700 900;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);
-  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+  font:16px/1.45 "Barlow",-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:640px;margin:0 auto;min-height:100vh;
   padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 96px)}
@@ -232,16 +239,98 @@ a.link{font-size:13px;color:var(--accent);text-decoration:none;font-weight:600;m
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin-top:10px}
 .tgrid div{font-size:12px;color:var(--muted)} .tgrid b{display:block;font-size:17px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tgrid b span{font-size:12px;font-weight:600} .up{color:var(--reg)} .down{color:var(--hol)}
+
+/* ===== Design 2: Startnummer & Höhenlinien ===== */
+.i{width:1.2em;height:1.2em;flex:none;vertical-align:-.24em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.i.after{margin:0 0 0 .3em;width:1em;height:1em;vertical-align:-.12em}
+.i.tic{color:var(--muted);width:1.1em;height:1.1em;vertical-align:-.18em;margin-right:.35em}
+header{position:relative;margin:2px 0 18px;padding:8px 0 2px;isolation:isolate}
+.topo{position:absolute;right:-16px;top:-60px;width:330px;height:230px;z-index:-1;fill:none;stroke:var(--accent);stroke-width:1;opacity:.22;pointer-events:none}
+header h1{font-family:var(--display);font-weight:700;font-size:36px;line-height:1;letter-spacing:-.005em}
+header .sub{font-size:14px;margin-top:4px}
+.add-btn{width:46px;height:46px;border-radius:14px;background:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -8px var(--accent)}
+.add-btn .i{margin:0;width:24px;height:24px;stroke-width:2.2}
+.btn{border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-weight:500}
+.btn.primary{background:var(--accent)}
+.btn.danger{color:var(--hol)}
+h2{font-family:var(--display);font-size:19px;text-transform:none;letter-spacing:0;color:var(--text);font-weight:600;margin:24px 2px 10px}
+h2 .i{color:var(--muted)}
+.chip{font-weight:500}
+.chip.on{background:var(--accent);color:#fff}
+.card{box-shadow:0 0 0 1px var(--line) inset;border-radius:var(--radius);padding:12px 14px 12px 12px;gap:14px}
+.date{width:54px;background:var(--bg);border-radius:10px;padding:7px 0 6px;position:relative;overflow:hidden}
+.date::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent)}
+.date .d{font-family:var(--display);font-size:28px;font-weight:700;line-height:1;margin-top:3px}
+.date .m{font-family:var(--display);font-size:14px;text-transform:none;color:var(--muted);font-weight:600;letter-spacing:.01em}
+.date.past::before{background:var(--line)} .date.past .d{color:var(--muted)}
+.title{font-size:17px;font-weight:600;letter-spacing:-.005em}
+.meta{font-size:14px}
+.pill{font-size:12.5px;font-weight:600;border-radius:7px;padding:3px 8px;display:inline-flex;align-items:center}
+.pill .i{width:1.05em;height:1.05em;margin-right:.3em}
+.pill.watch::before,.pill.reg::before,.pill.done::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px}
+.pill.count{font-size:13px}
+a.link{color:var(--accent);display:inline-flex;align-items:center}
+.notice{background:var(--card);box-shadow:0 0 0 1px var(--line) inset;border-left:4px solid var(--signal);border-radius:12px;align-items:center;font-size:15px}
+.notice b{color:var(--text)}
+.notice .nic{width:22px;height:22px;margin:0;color:var(--warn)}
+.sugg-teaser{background:var(--card);border-radius:var(--radius)}
+.sugg-teaser .big,.empty .big{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:inherit;flex:none}
+.empty .big{margin:0 auto 10px;width:56px;height:56px}
+.sugg-teaser .big .i,.empty .big .i{margin:0;width:24px;height:24px}
+.sugg-teaser b{font-family:var(--display);font-size:19px;font-weight:600}
+.cal{box-shadow:0 0 0 1px var(--line) inset}
+.cal-head b{font-family:var(--display);font-size:21px;font-weight:600}
+.nav{color:var(--accent);font-size:24px}
+.day{font-variant-numeric:tabular-nums}
+.day.today{color:var(--text)}
+.day.today::after{content:"";position:absolute;inset:14%;border-radius:50%;box-shadow:0 0 0 2px var(--signal) inset;pointer-events:none}
+.day.sel{background:var(--accent);color:#fff}
+.tabbar{border-top:1px solid var(--line)}
+.tab{font-size:11.5px;gap:3px;position:relative;font-weight:500}
+.tab .ic{width:24px;height:24px;margin:0;stroke-width:1.6}
+.tab.on{color:var(--accent);font-weight:600}
+.tab.on::before{content:"";position:absolute;top:-7px;left:50%;width:22px;height:3px;border-radius:0 0 3px 3px;background:var(--signal);transform:translateX(-50%)}
+.sheet-head h3{font-family:var(--display);font-size:22px;font-weight:700}
+.sec{font-family:var(--display);font-size:19px;font-weight:600;display:flex;align-items:center}
+.sec .i{color:var(--accent)}
+.field>span{font-size:13.5px;font-weight:500}
+.seg button{font-weight:500}
+.stat,.lrow,.info,.chart,.zcard,.sugg,.pack-item{box-shadow:0 0 0 1px var(--line) inset}
+.stat b,.lrow .big,.tgrid b,.zcard .zv b{font-family:var(--display);font-weight:700;letter-spacing:0}
+.stat b{font-size:24px}
+.lrow .big{font-size:21px}
+.ticket-box .thumb{color:var(--accent);background:var(--accent-soft)}
+.ticket-box .thumb .i{margin:0;width:28px;height:28px}
+.pack-item .box .i{margin:0;width:16px;height:16px;stroke-width:2.6}
+.paybtn{display:inline-flex;align-items:center}
+.paybtn .i{width:1em;height:1em;margin-right:.3em;stroke-width:2.4}
+.pill.beta{border-radius:6px}
+.stage{box-shadow:0 0 0 1px var(--line) inset}
+.stage-head b{font-family:var(--display);font-size:18px;font-weight:600}
+.ai-box b .i{color:var(--accent)}
+.toast{border-radius:11px}
+.date{align-self:flex-start}
+.info p.wn{position:relative;padding-left:16px}
+.info p.wn::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:2px;background:var(--accent)}
+.hol-banner{display:flex;align-items:center}
+#view{position:relative;z-index:1}
+:root{--on-accent:#fff}
+@media (prefers-color-scheme: dark){:root{--on-accent:#0b2a30}}
+.add-btn,.chip.on,.btn.primary,.day.sel,.sugg .acts .btn.primary,.pill.new{color:var(--on-accent)}
+@media (prefers-reduced-motion: reduce){.sheet{transition:none}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-calplus" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></symbol><symbol id="i-stopwatch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 14v-3.5M10 3h4M12 3v4M18.2 7.8l1.3-1.3"/></symbol><symbol id="i-euro" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15 8.8a4.2 4.2 0 1 0 0 6.4M7.5 11h6M7.5 13.4h5"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7.5 15l3.5-4.5 3 2.5 5-6.5"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol><symbol id="i-run" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.8"/><path d="M8 9.5l3.5-2 3 1.5 1.5 3 3 1M11.5 7.5l-1.5 5 3.5 3-1 5M10 12.5l-2.5 4-3.5 1"/></symbol><symbol id="i-bike" viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l3.5-7h6.5L18 16M9.5 9l3 7h-6.5M14.5 6h2.5"/></symbol><symbol id="i-gravel" viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l3.5-7h6.5L18 16M9.5 9l3 7h-6.5M14.5 6h2.5"/><path d="M10.5 10.5h4.2l-1.3 2.7h-1.9z"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5.5"/><path d="M8 3l3 6.6M16 3l-3 6.6M12 12.6v4.8"/></symbol><symbol id="i-swim" viewBox="0 0 24 24"><path d="M3 17.5c1.5 0 1.5 1.2 3 1.2s1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2"/><circle cx="16.5" cy="7.5" r="1.8"/><path d="M5 13.5l5-4.5 3.5 3.5"/></symbol><symbol id="i-mountain" viewBox="0 0 24 24"><path d="M2.5 20l7-12 4.2 6.5 2.5-3.5 5.3 9z"/><path d="M7.6 11.3l1.9 1.4 1.8-1.3"/></symbol><symbol id="i-hike" viewBox="0 0 24 24"><path d="M7 3.5h5v6.5l5.7 2.7c1.4.7 2.3 2 2.3 3.6V18H4.5V5.5z"/><path d="M4.5 20.5h15.5M12 7H9.5M12 10H9"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></symbol><symbol id="i-tent" viewBox="0 0 24 24"><path d="M3 20L12 4.5 21 20z"/><path d="M9 20l3-5.5 3 5.5M2 20h20"/></symbol><symbol id="i-backpack" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="14" rx="3.5"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7M8.5 13h7v4h-7z"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3.5 7h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z"/><path d="M14.5 7v10" stroke-dasharray="1.6 2.2"/></symbol><symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h8a3.2 3.2 0 0 0 0-6.4H8a3.2 3.2 0 0 1 0-6.6h8"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="M3.5 11L20.5 3.5 13 20.5l-2-7.5z"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5.5 11.5V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-7.5"/></symbol><symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 16.5V20h15v-3.5"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H6.5v17h11V7z"/><path d="M14 3.5V7h3.5"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5.5" y="4.5" width="13" height="16.5" rx="2"/><path d="M9 4.5h6V7H9z"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="13.5" rx="2.5"/><path d="M3.5 10h17M15.5 14.5h2"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6h2.5a2.5 2.5 0 0 1-2.6 3.4M12 13v3.5M8.5 20.5h7M10 16.5h4v4h-4z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5S9.6 5.9 12 3.5z"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3.5h6M10 3.5v6l-5 8.8A1.8 1.8 0 0 0 6.6 21h10.8a1.8 1.8 0 0 0 1.6-2.7L14 9.5v-6M7.4 15h9.2"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M13.5 4.5h6v6M19.5 4.5l-8.5 8.5M17.5 14v4.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 6 7h4.5"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol></svg>
 <div class="app">
   <header>
+    <svg class="topo" viewBox="0 0 400 260" aria-hidden="true"><path d="M282.4 70.0C282.0 73.3 278.8 76.6 276.4 79.4C274.1 82.3 271.7 85.1 268.3 87.0C265.0 89.0 260.5 90.5 256.5 91.0C252.4 91.4 247.9 90.5 243.9 89.8C239.9 89.1 235.7 88.2 232.2 86.5C228.7 84.8 225.5 82.4 223.1 79.6C220.7 76.8 218.4 73.4 217.8 70.0C217.3 66.6 217.4 62.0 219.7 59.2C222.0 56.4 227.7 54.4 231.8 53.1C235.9 51.8 240.2 51.8 244.2 51.3C248.3 50.9 252.0 50.1 256.0 50.4C260.0 50.7 264.4 51.5 268.3 53.0C272.1 54.6 276.9 56.7 279.3 59.6C281.6 62.4 282.9 66.7 282.4 70.0Z"/><path d="M310.5 68.5C309.5 74.4 303.6 80.2 299.3 85.2C295.1 90.2 290.9 95.3 285.0 98.7C279.1 102.1 271.1 104.8 263.9 105.6C256.7 106.3 248.9 104.6 241.8 103.3C234.6 102.0 227.2 100.7 221.0 97.7C214.9 94.8 209.1 90.4 204.8 85.5C200.5 80.7 196.1 74.6 195.1 68.5C194.0 62.4 194.0 54.1 198.2 49.1C202.4 44.2 212.9 40.8 220.3 38.6C227.6 36.4 235.3 36.6 242.4 35.8C249.6 35.1 256.0 33.7 263.1 34.1C270.2 34.5 277.9 35.9 284.8 38.5C291.8 41.1 300.5 44.8 304.8 49.8C309.1 54.9 311.4 62.6 310.5 68.5Z"/><path d="M338.9 67.0C337.5 75.5 328.4 83.7 322.2 91.0C316.0 98.2 310.1 105.5 301.6 110.3C293.2 115.2 281.7 119.0 271.4 120.1C261.0 121.1 249.9 118.5 239.7 116.6C229.5 114.7 218.9 113.0 210.0 108.8C201.1 104.6 192.8 98.4 186.4 91.5C180.1 84.5 173.6 75.8 171.9 67.0C170.2 58.2 170.1 46.1 176.2 38.9C182.4 31.8 198.1 27.1 208.8 24.1C219.6 21.1 230.5 21.8 240.8 20.8C251.0 19.8 260.0 17.5 270.1 18.0C280.2 18.6 291.2 20.3 301.3 24.0C311.4 27.6 324.4 32.8 330.7 40.0C336.9 47.2 340.3 58.5 338.9 67.0Z"/><path d="M367.7 65.5C365.7 76.6 353.2 87.3 345.0 96.7C336.7 106.1 329.3 115.6 318.2 121.9C307.2 128.2 292.2 133.3 278.8 134.6C265.4 135.8 251.0 132.1 237.7 129.7C224.4 127.2 210.7 125.2 199.0 119.8C187.4 114.4 176.5 106.4 168.1 97.4C159.7 88.3 150.8 77.0 148.4 65.5C146.0 54.0 145.6 37.8 153.7 28.5C161.9 19.2 183.1 13.4 197.4 9.7C211.6 5.9 225.9 7.3 239.2 6.1C252.5 4.9 263.9 1.7 277.0 2.3C290.1 2.8 304.5 4.8 317.8 9.5C331.2 14.1 348.6 20.7 356.9 30.0C365.2 39.4 369.7 54.4 367.7 65.5Z"/><path d="M396.9 64.0C394.3 77.7 378.1 90.8 367.7 102.4C357.4 114.0 348.4 125.7 334.8 133.5C321.2 141.2 302.7 147.4 286.2 148.9C269.7 150.4 252.2 145.5 235.8 142.5C219.5 139.4 202.6 137.2 188.2 130.7C173.9 124.2 160.3 114.5 149.7 103.3C139.1 92.2 127.7 78.2 124.6 64.0C121.4 49.8 120.5 29.3 130.7 17.9C141.0 6.4 168.2 -0.4 186.0 -4.7C203.8 -9.1 221.5 -6.8 237.8 -8.2C254.1 -9.6 267.7 -13.8 283.8 -13.2C299.9 -12.7 317.7 -10.5 334.3 -5.0C350.9 0.5 373.1 8.4 383.5 19.9C394.0 31.4 399.5 50.3 396.9 64.0Z"/><path d="M426.5 62.5C423.2 78.9 402.9 94.4 390.4 108.1C377.9 121.9 367.5 135.8 351.4 145.0C335.2 154.2 313.1 161.6 293.5 163.3C274.0 164.9 253.3 158.7 234.0 155.0C214.6 151.4 194.6 149.1 177.5 141.5C160.4 133.9 144.2 122.5 131.3 109.3C118.5 96.1 104.4 79.5 100.4 62.5C96.4 45.5 94.8 20.7 107.2 7.1C119.6 -6.5 153.1 -14.2 174.7 -19.1C196.2 -23.9 217.1 -20.5 236.5 -22.0C255.8 -23.6 271.5 -28.9 290.5 -28.5C309.6 -28.0 330.7 -25.8 350.7 -19.4C370.7 -13.1 397.9 -4.0 410.5 9.7C423.1 23.4 429.9 46.1 426.5 62.5Z"/><path d="M456.5 61.0C452.4 80.1 427.8 97.9 413.1 113.8C398.3 129.7 386.6 145.9 367.9 156.6C349.2 167.2 323.5 175.7 300.9 177.5C278.3 179.3 254.6 171.6 232.2 167.4C209.9 163.1 186.7 160.9 166.8 152.2C146.9 143.5 128.1 130.5 112.9 115.3C97.7 100.1 80.8 80.9 75.8 61.0C70.9 41.1 68.6 11.9 83.2 -3.9C97.7 -19.6 138.0 -28.1 163.4 -33.4C188.7 -38.7 213.0 -33.8 235.3 -35.5C257.6 -37.2 275.2 -43.7 297.2 -43.5C319.2 -43.2 343.6 -40.9 367.1 -33.8C390.5 -26.7 422.9 -16.5 437.8 -0.7C452.8 15.1 460.6 41.9 456.5 61.0Z"/><path d="M486.9 59.5C481.9 81.3 452.8 101.4 435.7 119.5C418.6 137.6 405.6 156.0 384.4 168.1C363.1 180.1 333.9 189.8 308.2 191.7C282.6 193.6 255.9 184.3 230.5 179.5C205.2 174.6 179.0 172.5 156.3 162.8C133.6 153.1 112.0 138.4 94.5 121.2C76.9 104.0 56.9 82.2 50.9 59.5C44.9 36.8 41.7 2.8 58.6 -15.0C75.5 -32.9 122.9 -42.1 152.1 -47.7C181.4 -53.3 208.9 -46.8 234.2 -48.6C259.5 -50.3 278.9 -58.2 303.8 -58.2C328.6 -58.1 356.4 -56.0 383.4 -48.2C410.4 -40.3 448.3 -29.1 465.5 -11.1C482.8 6.8 491.9 37.7 486.9 59.5Z"/><path d="M517.7 58.0C511.8 82.5 477.7 104.9 458.2 125.1C438.8 145.4 424.6 166.1 400.9 179.6C377.1 193.0 344.2 203.8 315.5 205.8C286.9 207.7 257.2 196.7 228.9 191.3C200.6 185.9 171.3 184.0 145.9 173.3C120.4 162.6 96.0 146.4 76.0 127.2C55.9 108.0 32.7 83.6 25.6 58.0C18.5 32.4 14.3 -6.4 33.6 -26.3C52.8 -46.3 107.6 -56.1 140.9 -61.9C174.2 -67.7 205.0 -59.5 233.3 -61.2C261.5 -63.0 282.5 -72.4 310.2 -72.6C338.0 -72.8 369.1 -70.9 399.7 -62.5C430.3 -54.0 473.9 -41.8 493.6 -21.8C513.3 -1.7 523.6 33.5 517.7 58.0Z"/><path d="M58.8 150.0C58.2 152.1 56.9 153.9 55.5 155.5C54.0 157.1 52.1 158.1 50.2 159.4C48.3 160.8 46.6 162.5 44.1 163.4C41.7 164.3 38.2 165.0 35.5 164.6C32.8 164.2 30.2 162.5 28.0 161.2C25.7 159.8 23.2 158.3 21.9 156.5C20.5 154.6 19.5 152.1 19.8 150.0C20.1 147.9 22.0 145.8 23.5 144.1C25.1 142.4 27.0 141.0 29.2 140.0C31.3 139.0 33.9 138.7 36.3 138.1C38.8 137.6 41.1 137.0 44.0 136.9C46.9 136.7 51.2 136.2 53.8 137.2C56.3 138.2 58.6 140.9 59.4 143.1C60.3 145.2 59.5 147.9 58.8 150.0Z"/><path d="M80.5 151.0C79.2 155.3 76.5 159.2 73.5 162.4C70.5 165.7 66.5 167.8 62.6 170.6C58.6 173.3 55.1 177.0 50.1 178.7C45.0 180.5 37.8 182.0 32.2 181.3C26.6 180.5 21.3 177.0 16.5 174.2C11.8 171.4 6.7 168.3 3.9 164.4C1.1 160.5 -0.9 155.3 -0.3 151.0C0.2 146.7 4.1 142.3 7.4 138.8C10.6 135.4 14.7 132.3 19.1 130.2C23.5 128.1 28.8 127.5 33.9 126.4C39.1 125.4 43.9 124.1 49.9 123.8C55.9 123.5 64.7 122.4 70.0 124.5C75.3 126.7 80.0 132.2 81.7 136.7C83.5 141.1 81.9 146.7 80.5 151.0Z"/><path d="M102.2 152.0C100.1 158.5 96.2 164.4 91.6 169.3C87.1 174.3 80.9 177.6 75.0 181.7C69.0 185.8 63.7 191.4 56.0 194.1C48.3 196.8 37.3 199.1 28.9 197.9C20.4 196.8 12.3 191.4 5.1 187.2C-2.0 182.9 -9.7 178.2 -14.0 172.3C-18.3 166.5 -21.3 158.5 -20.5 152.0C-19.6 145.5 -13.7 138.8 -8.8 133.5C-3.9 128.3 2.3 123.6 9.0 120.4C15.7 117.3 23.7 116.4 31.5 114.7C39.3 113.1 46.6 111.2 55.7 110.7C64.8 110.2 78.2 108.6 86.3 111.8C94.3 115.1 101.3 123.5 104.0 130.2C106.7 136.9 104.3 145.5 102.2 152.0Z"/><path d="M123.9 153.0C121.1 161.7 115.8 169.6 109.7 176.3C103.6 182.9 95.3 187.3 87.4 192.8C79.4 198.3 72.2 205.8 61.9 209.5C51.6 213.1 36.9 216.1 25.5 214.6C14.2 213.0 3.3 205.9 -6.3 200.2C-15.8 194.4 -26.2 188.1 -31.9 180.3C-37.7 172.4 -41.8 161.7 -40.6 153.0C-39.4 144.3 -31.6 135.3 -25.0 128.2C-18.4 121.2 -10.1 114.9 -1.1 110.7C7.9 106.5 18.7 105.2 29.1 103.0C39.5 100.9 49.3 98.3 61.6 97.7C73.8 97.0 91.7 94.8 102.5 99.1C113.3 103.5 122.7 114.8 126.3 123.8C129.9 132.8 126.7 144.3 123.9 153.0Z"/></svg>
     <div>
       <h1>Mein Sportticker<span id="betaBadge"></span></h1>
       <div class="sub" id="headSub"></div>
     </div>
-    <button class="add-btn" id="addBtn" aria-label="Veranstaltung hinzufügen">+</button>
+    <button class="add-btn" id="addBtn" aria-label="Veranstaltung hinzufügen"><svg class="i"><use href="#i-plus"/></svg></button>
   </header>
   <main id="view"></main>
   <div class="syncnote" id="syncNote"></div>
@@ -262,14 +351,14 @@ a.link{font-size:13px;color:var(--accent);text-decoration:none;font-weight:600;m
    ========================================================= */
 
 const SPORTS = [
-  {id:"lauf", name:"Laufen", ic:"🏃"},
-  {id:"rad", name:"Radfahren", ic:"🚴"},
-  {id:"gravel", name:"Gravel / Bikepacking", ic:"🚵"},
-  {id:"tri", name:"Triathlon", ic:"🏅"},
-  {id:"schwimm", name:"Schwimmen", ic:"🏊"},
-  {id:"trail", name:"Trail / Berg", ic:"⛰️"},
-  {id:"wandern", name:"Wandern", ic:"🥾"},
-  {id:"sonst", name:"Sonstiges", ic:"🎽"}
+  {id:"lauf", name:"Laufen", ic:"run"},
+  {id:"rad", name:"Radfahren", ic:"bike"},
+  {id:"gravel", name:"Gravel / Bikepacking", ic:"gravel"},
+  {id:"tri", name:"Triathlon", ic:"medal"},
+  {id:"schwimm", name:"Schwimmen", ic:"swim"},
+  {id:"trail", name:"Trail / Berg", ic:"mountain"},
+  {id:"wandern", name:"Wandern", ic:"hike"},
+  {id:"sonst", name:"Sonstiges", ic:"star"}
 ];
 const STATUS = {
   watch:{name:"Beobachtet", cls:"watch"},
@@ -287,6 +376,7 @@ const WD_LONG = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag"
 
 /* ---------- Hilfsfunktionen ---------- */
 const $ = s => document.querySelector(s);
+const I = (n, c) => `<svg class="i${c?" "+c:""}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad = n => String(n).padStart(2,"0");
 const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -457,20 +547,20 @@ function getNotices(){
       }
     }
     if(e.status==="reg" && e.fee>0 && !e.paid && n>=0){
-      out.push({e, sort:n+0.3, ic:"💶", html:`Startgeld für <b>${esc(e.title)}</b> (${eur(e.fee)}) ist noch offen.`});
+      out.push({e, sort:n+0.3, ic:"euro", html:`Startgeld für <b>${esc(e.title)}</b> (${eur(e.fee)}) ist noch offen.`});
     }
     const ne = daysUntil(endOf(e));
     if(e.status==="reg" && ne<0 && ne>=-14){
-      out.push({e, sort:500, ic:"⏱", html:`Wie lief <b>${esc(e.title)}</b>? Trag dein Ergebnis ein.`});
+      out.push({e, sort:500, ic:"stopwatch", html:`Wie lief <b>${esc(e.title)}</b>? Trag dein Ergebnis ein.`});
     }
     const ts = e.status!=="done" ? todayStage(e) : null;
     if(ts){
       const info = [ts.s.km ? ts.s.km+" km" : "", ts.s.hm ? ts.s.hm+" Hm" : ""].filter(Boolean).join(", ");
-      out.push({e, sort:-1, ic:"🏕", html:`Heute Etappe ${ts.i+1} von <b>${esc(e.title)}</b>${info?" ("+esc(info)+")":""}${ts.s.stay?" → "+esc(ts.s.stay):""}.`});
+      out.push({e, sort:-1, ic:"tent", html:`Heute Etappe ${ts.i+1} von <b>${esc(e.title)}</b>${info?" ("+esc(info)+")":""}${ts.s.stay?" → "+esc(ts.s.stay):""}.`});
     }
     if(n>=0 && n<=3 && e.status==="reg"){
       const p = packProgress(e);
-      if(p.n && p.c<p.n) out.push({e, sort:n+0.2, ic:"🎒", html:`Packliste für <b>${esc(e.title)}</b>: ${p.c} von ${p.n} gepackt.`});
+      if(p.n && p.c<p.n) out.push({e, sort:n+0.2, ic:"backpack", html:`Packliste für <b>${esc(e.title)}</b>: ${p.c} von ${p.n} gepackt.`});
     }
   }
   return out.sort((a,b)=>a.sort-b.sort);
@@ -481,20 +571,20 @@ function cardHTML(e){
   const d = parse(e.date), n = daysUntil(e.date), ne = daysUntil(endOf(e)), s = sportOf(e.sport), st = STATUS[e.status]||STATUS.watch;
   const url = safeUrl(e.url);
   const hol = holidayOf(e.date);
-  const meta = [isMulti(e) ? fmtRange(e)+" ("+dayCount(e)+" Tage)" : "", e.time ? e.time+" Uhr" : "", e.location, e.distance, hol ? "🎉 "+hol : ""].filter(Boolean).map(esc).join(" · ");
+  const meta = [isMulti(e) ? fmtRange(e)+" ("+dayCount(e)+" Tage)" : "", e.time ? e.time+" Uhr" : "", e.location, e.distance, hol ? hol : ""].filter(Boolean).map(esc).join(" · ");
   return `<div class="card" data-id="${esc(e.id)}">
     <div class="date ${ne<0?"past":""}"><div class="d">${d.getDate()}</div><div class="m">${MON_SHORT[d.getMonth()]}</div></div>
     <div class="body">
-      <div class="title">${s.ic} ${esc(e.title)}</div>
+      <div class="title">${I(s.ic,"tic")}${esc(e.title)}</div>
       <div class="meta">${meta || esc(s.name)}</div>
       <div class="row">
         <span class="pill ${st.cls}">${st.name}</span>
-        ${Array.isArray(e.stages) && e.stages.length ? `<span class="pill stg">🗺 ${e.stages.length} Etappe${e.stages.length===1?"":"n"}</span>` : ""}
-        ${e.hasTicket && ne>=0 ? `<button class="pill tix" data-ticket="${esc(e.id)}">🎟 Ticket</button>` : ""}
-        ${e.result && e.result.time ? `<span class="pill res">⏱ ${esc(e.result.time)}</span>` : ""}
-        ${e.fee>0 && !e.paid && e.status==="reg" ? `<span class="pill fee">💶 offen</span>` : ""}
+        ${Array.isArray(e.stages) && e.stages.length ? `<span class="pill stg">${I("route")}${e.stages.length} Etappe${e.stages.length===1?"":"n"}</span>` : ""}
+        ${e.hasTicket && ne>=0 ? `<button class="pill tix" data-ticket="${esc(e.id)}">${I("ticket")}Ticket</button>` : ""}
+        ${e.result && e.result.time ? `<span class="pill res">${I("stopwatch")}${esc(e.result.time)}</span>` : ""}
+        ${e.fee>0 && !e.paid && e.status==="reg" ? `<span class="pill fee">${I("euro")}offen</span>` : ""}
         ${n>=0 ? `<span class="pill count">${relDays(n)}</span>` : ne>=0 ? `<span class="pill count">läuft – Tag ${1-n} von ${dayCount(e)}</span>` : ""}
-        ${url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Zur Website ↗</a>` : ""}
+        ${url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Zur Website ${I("external","after")}</a>` : ""}
       </div>
     </div>
   </div>`;
@@ -554,15 +644,15 @@ function labWatt(hf, t){
 const median = a => { const s = [...a].sort((x,y)=>x-y), m = s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
 const svgT = (x,y,txt,o="") => `<text x="${x}" y="${y}" ${o}>${txt}</text>`;
 
-const trSetup = () => `<div class="sugg-teaser" id="trNewTest"><span class="big">🧪</span><div style="flex:1"><b>Leistungsakte einrichten</b>
+const trSetup = () => `<div class="sugg-teaser" id="trNewTest"><span class="big">${I("flask")}</span><div style="flex:1"><b>Leistungsakte einrichten</b>
   <span class="sub">Trag die Werte aus deiner Leistungsdiagnostik ein – von Hand oder mit Claude aus dem PDF-Bericht. Daraus entstehen deine Zonen und die Laborlinie.</span></div><span style="font-size:20px;color:var(--muted)">›</span></div>`;
 
 /* Fortschritt */
 function trOverHTML(W){
   const t = TR.latest(), acts = TR.acts();
   if(!t) return trSetup() + `<h2>Effizienz im Verlauf</h2>
-    <div class="seg" style="margin-bottom:8px"><button data-ts="rad" class="${UI.trSport==="rad"?"on reg":""}">🚴 Rad</button><button data-ts="lauf" class="${UI.trSport==="lauf"?"on reg":""}">🏃 Laufen</button></div>
-    ${trEF(W, UI.trSport)}<div class="actions" style="margin-top:14px"><button class="btn primary" id="trNewAct">+ Eintragen</button><button class="btn" id="trImp">📂 Importieren</button></div>`;
+    <div class="seg" style="margin-bottom:8px"><button data-ts="rad" class="${UI.trSport==="rad"?"on reg":""}">${I("bike")}Rad</button><button data-ts="lauf" class="${UI.trSport==="lauf"?"on reg":""}">${I("run")}Laufen</button></div>
+    ${trEF(W, UI.trSport)}<div class="actions" style="margin-top:14px"><button class="btn primary" id="trNewAct">+ Eintragen</button><button class="btn" id="trImp">${I("import")}Importieren</button></div>`;
   const last28 = acts.filter(a=>daysUntil(a.date)>=-27 && daysUntil(a.date)<=0);
   const sp = UI.trSport;
   return `
@@ -574,11 +664,11 @@ function trOverHTML(W){
     <h2>Leistung zu Puls</h2>
     ${trScatter(W)}
     <h2>Effizienz im Verlauf</h2>
-    <div class="seg" style="margin-bottom:8px"><button data-ts="rad" class="${sp==="rad"?"on reg":""}">🚴 Rad</button><button data-ts="lauf" class="${sp==="lauf"?"on reg":""}">🏃 Laufen</button></div>
+    <div class="seg" style="margin-bottom:8px"><button data-ts="rad" class="${sp==="rad"?"on reg":""}">${I("bike")}Rad</button><button data-ts="lauf" class="${sp==="lauf"?"on reg":""}">${I("run")}Laufen</button></div>
     ${trEF(W, sp)}
     <h2>Zonen der letzten 28 Tage</h2>
     ${trZoneDist(last28)}
-    <div class="actions" style="margin-top:14px"><button class="btn primary" id="trNewAct">+ Eintragen</button><button class="btn" id="trImp">📂 Importieren</button></div>`;
+    <div class="actions" style="margin-top:14px"><button class="btn primary" id="trNewAct">+ Eintragen</button><button class="btn" id="trImp">${I("import")}Importieren</button></div>`;
 }
 function trScatter(W){
   const H = Math.round(W*0.68), L = 40, R = 12, T = 16, B = 30;
@@ -663,14 +753,14 @@ function trZoneDist(list){
 /* Aktivitäten */
 function trActsHTML(){
   const acts = TR.acts();
-  return `<div class="actions" style="margin-bottom:6px"><button class="btn primary" id="trNewAct">+ Eintragen</button><button class="btn" id="trImp">📂 Importieren</button></div>${IMPORT_HELP}
+  return `<div class="actions" style="margin-bottom:6px"><button class="btn primary" id="trNewAct">+ Eintragen</button><button class="btn" id="trImp">${I("import")}Importieren</button></div>${IMPORT_HELP}
     ${acts.length ? acts.map(a=>{ const ef = actEF(a), z = a.hf ? zoneIdx(a.hf,a.sport) : null;
       const sub = [fmtShort(a.date)+" "+a.date.slice(0,4), a.dur?fmtDur(a.dur):"", a.km?de(a.km,1)+" km":"", a.hm?de(a.hm)+" hm":""].filter(Boolean).join(" · ");
-      const big = [a.watt?a.watt+" W":"", a.hf?"♥ "+a.hf:""].filter(Boolean).join(" · ");
-      return `<div class="lrow" data-act="${esc(a.id)}"><div class="grow"><div class="t">${sportOf(a.sport).ic} ${esc(a.title || sportOf(a.sport).name)}</div>
-        <div class="s">${sub}${a.np?` · NP ${a.np} W`:""}${ef?` · Effizienz ${de(ef,2)}`:""}${a.src==="datei"?" · 📂":""}</div></div>
+      const big = [a.watt?a.watt+" W":"", a.hf?a.hf+" bpm":""].filter(Boolean).join(" · ");
+      return `<div class="lrow" data-act="${esc(a.id)}"><div class="grow"><div class="t">${I(sportOf(a.sport).ic,"tic")}${esc(a.title || sportOf(a.sport).name)}</div>
+        <div class="s">${sub}${a.np?` · NP ${a.np} W`:""}${ef?` · Effizienz ${de(ef,2)}`:""}${a.src==="datei"?" · aus Datei":""}</div></div>
         <div style="text-align:right"><div class="big" style="font-size:16px">${big||"–"}</div>${z!=null?zpill(z):""}</div></div>`; }).join("")
-      : `<div class="empty"><div class="big">📈</div><p><b>Noch keine Aktivitäten.</b></p><p>Importiere die Aufzeichnung deiner Uhr oder deines Radcomputers (.fit, .gpx, .tcx) oder trag Dauer, Ø-Puls und – beim Radfahren – Ø-Leistung von Hand ein.</p></div>`}`;
+      : `<div class="empty"><div class="big">${I("chart")}</div><p><b>Noch keine Aktivitäten.</b></p><p>Importiere die Aufzeichnung deiner Uhr oder deines Radcomputers (.fit, .gpx, .tcx) oder trag Dauer, Ø-Puls und – beim Radfahren – Ø-Leistung von Hand ein.</p></div>`}`;
 }
 function openActEditor(a, pre){
   const isNew = !a;
@@ -679,11 +769,11 @@ function openActEditor(a, pre){
   $("#sheetInner").innerHTML = `
     <div class="grab"></div>
     <div class="sheet-head"><button class="btn small" id="aCancel">Abbrechen</button><h3>${isNew?"Neue Aktivität":"Aktivität"}</h3><button class="btn small primary" id="aSave">Sichern</button></div>
-    ${isNew && !pre ? `<div class="actions" style="margin:0 0 12px"><button class="btn" id="aFile">📂 Aus Datei übernehmen (.fit, .gpx, .tcx)</button></div>` : ""}
-    ${e.src==="datei" ? `<div class="hol-banner" style="background:var(--reg-soft);color:var(--reg)">📂 Aus Datei gelesen${e.np?" · Normalized Power "+e.np+" W":""}${e.hist?" · Pulsverlauf gespeichert":""}</div>` : ""}
+    ${isNew && !pre ? `<div class="actions" style="margin:0 0 12px"><button class="btn" id="aFile">${I("import")}Aus Datei übernehmen (.fit, .gpx, .tcx)</button></div>` : ""}
+    ${e.src==="datei" ? `<div class="hol-banner" style="background:var(--reg-soft);color:var(--reg)">${I("import")}Aus Datei gelesen${e.np?" · Normalized Power "+e.np+" W":""}${e.hist?" · Pulsverlauf gespeichert":""}</div>` : ""}
     <div class="two">
       <label class="field"><span>Datum</span><input type="date" id="a_date" value="${esc(e.date)}"></label>
-      <label class="field"><span>Sportart</span><select id="a_sport">${SPORTS.map(s=>`<option value="${s.id}" ${e.sport===s.id?"selected":""}>${s.ic} ${s.name}</option>`).join("")}</select></label>
+      <label class="field"><span>Sportart</span><select id="a_sport">${SPORTS.map(s=>`<option value="${s.id}" ${e.sport===s.id?"selected":""}>${s.name}</option>`).join("")}</select></label>
     </div>
     <label class="field"><span>Bezeichnung (optional)</span><input id="a_title" value="${esc(e.title)}" placeholder="z. B. Grundlage Pfälzerwald"></label>
     <div class="two">
@@ -731,7 +821,7 @@ function trZonesHTML(){
   const t = TR.latest(), run = UI.zSport==="lauf", o = run ? 10 : 0, b = t.hfB.map(x=>x+o), w = t.wB;
   const hr = [[null,b[0]],[b[0],b[1]],[b[1],b[2]],[b[2],b[3]-1],[b[3],null]], wr = [[null,w[0]],[w[0],w[1]],[w[1],w[2]],[w[2],w[3]],[w[3],null]];
   const rt = (r,u) => r[0]==null ? "unter "+r[1]+u : r[1]==null ? "über "+r[0]+u : r[0]+"–"+r[1]+u;
-  return `<div class="seg" style="margin-bottom:8px"><button data-zs="rad" class="${!run?"on reg":""}">🚴 Rad</button><button data-zs="lauf" class="${run?"on reg":""}">🏃 Laufen</button></div>
+  return `<div class="seg" style="margin-bottom:8px"><button data-zs="rad" class="${!run?"on reg":""}">${I("bike")}Rad</button><button data-zs="lauf" class="${run?"on reg":""}">${I("run")}Laufen</button></div>
     <div class="hint" style="margin:0 2px 10px">${run ? "Laufen: Rad-Werte +10 Schläge, wie im Bericht empfohlen. Watt gelten nur fürs Rad." : "Aus dem Labortest vom "+fmtShort(t.datum)+" "+t.datum.slice(0,4)+"."}</div>
     ${TR_Z.map((z,i)=>`<div class="zcard" data-z="${i}" style="border-color:var(${z[3]})"><span class="zl" style="color:var(${z[3]})">${z[0]}</span>
       <div class="grow"><b>${z[1]}</b><div class="s">${z[2]}</div></div>
@@ -799,7 +889,7 @@ function openTestEditor(t){
     <div class="grab"></div>
     <div class="sheet-head"><button class="btn small" id="tCancel">Abbrechen</button><h3>${isNew?"Neuer Labortest":"Labortest"}</h3><button class="btn small primary" id="tSave">Sichern</button></div>
     ${isNew ? `<div class="ai-box">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="tAi">🤖 Bericht mit Claude auslesen</button><span class="pill beta">Beta</span></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="tAi">${I("sparkle")}Bericht mit Claude auslesen</button><span class="pill beta">Beta</span></div>
       <div class="step" id="tAiHint">Claude öffnet sich mit einer fertigen Anfrage. Dort deinen PDF-Bericht anhängen und absenden. Die Antwort (Block mit „LEISTUNGSAKTE“) kopieren und hier einfügen:</div>
       <textarea id="tAiText" placeholder="Antwort von Claude hier einfügen …"></textarea>
       <div class="actions" style="margin-top:6px"><button class="btn small" id="tAiApply">Übernehmen</button></div></div>` : ""}
@@ -1040,7 +1130,7 @@ window.addEventListener("resize", () => { clearTimeout(TR._rt); TR._rt = setTime
    ========================================================= */
 const MODULES = [
   {
-    id:"overview", name:"Übersicht", ic:"🏁",
+    id:"overview", name:"Übersicht", ic:"flag",
     render(root){
       const all = sorted();
       const notices = getNotices();
@@ -1048,17 +1138,17 @@ const MODULES = [
       const past = filtered(all.filter(e=>daysUntil(endOf(e))<0)).reverse();
       if(!all.length){
         const sl0 = SUGG.list();
-        root.innerHTML = (sl0.length ? `<div class="sugg-teaser" id="suggTeaser"><span class="big">✨</span><div style="flex:1"><b>${sl0.length} Vorschläge für dich</b><span class="sub">in Deutschland und den Alpen</span></div><span style="font-size:20px;color:var(--muted)">›</span></div>` : "") + `<div class="empty"><div class="big">🏃</div><p><b>Noch keine Veranstaltungen.</b></p>
+        root.innerHTML = (sl0.length ? `<div class="sugg-teaser" id="suggTeaser"><span class="big">${I("sparkle")}</span><div style="flex:1"><b>${sl0.length} Vorschläge für dich</b><span class="sub">in Deutschland und den Alpen</span></div><span style="font-size:20px;color:var(--muted)">›</span></div>` : "") + `<div class="empty"><div class="big">${I("run")}</div><p><b>Noch keine Veranstaltungen.</b></p>
           <p>Tippe auf <b>+</b>, um deine erste Veranstaltung einzutragen.</p></div>`;
         const st0 = $("#suggTeaser"); if(st0) st0.onclick = openSuggestions;
         return;
       }
       const sl = SUGG.list(), sn = SUGG.newCount();
-      const teaser = sl.length ? `<div class="sugg-teaser" id="suggTeaser"><span class="big">✨</span><div style="flex:1"><b>${sl.length} Vorschläge für dich</b>
+      const teaser = sl.length ? `<div class="sugg-teaser" id="suggTeaser"><span class="big">${I("sparkle")}</span><div style="flex:1"><b>${sl.length} Vorschläge für dich</b>
         <span class="sub">${sn ? sn+" neu · " : ""}in Deutschland und den Alpen</span></div><span style="font-size:20px;color:var(--muted)">›</span></div>` : "";
       root.innerHTML = `
         ${teaser}
-        ${notices.length ? `<h2>Hinweise</h2>${notices.map(x=>`<div class="notice" data-id="${esc(x.e.id)}">${x.ic||"🔔"}<div>${x.html}</div></div>`).join("")}` : ""}
+        ${notices.length ? `<h2>Hinweise</h2>${notices.map(x=>`<div class="notice" data-id="${esc(x.e.id)}">${I(x.ic||"bell","nic")}<div>${x.html}</div></div>`).join("")}` : ""}
         ${chipsHTML()}
         <h2>Demnächst</h2>
         ${upcoming.length ? upcoming.map(cardHTML).join("") : `<div class="empty" style="padding:16px">Keine kommenden Veranstaltungen.</div>`}
@@ -1068,7 +1158,7 @@ const MODULES = [
     }
   },
   {
-    id:"calendar", name:"Kalender", ic:"📅",
+    id:"calendar", name:"Kalender", ic:"calendar",
     render(root){
       const m = UI.calMonth, y = m.getFullYear(), mo = m.getMonth();
       const first = new Date(y, mo, 1);
@@ -1104,7 +1194,7 @@ const MODULES = [
           ${monthHol.length ? `<div class="hol-list">${monthHol.map(([d,n])=>`<div><span>${fmtShort(d)} · ${WD_LONG[parse(d).getDay()]}</span><b>${esc(n)}</b></div>`).join("")}</div>` : ""}
         </div>
         <h2>${fmtLong(UI.calSel)}</h2>
-        ${selHol ? `<div class="hol-banner">🎉 ${esc(selHol)}</div>` : ""}
+        ${selHol ? `<div class="hol-banner">${I("star")}${esc(selHol)}</div>` : ""}
         ${dayEvents.length ? dayEvents.map(cardHTML).join("") :
           `<div class="empty" style="padding:16px">Keine Veranstaltung an diesem Tag.<br><br><button class="btn small" id="addHere">+ Hier eintragen</button></div>`}`;
       $("#prevM").onclick = () => { UI.calMonth = new Date(y, mo-1, 1); render(); };
@@ -1120,7 +1210,7 @@ const MODULES = [
     }
   },
   {
-    id:"results", name:"Ergebnisse", ic:"⏱️",
+    id:"results", name:"Ergebnisse", ic:"stopwatch",
     render(root){
       const year = new Date().getFullYear();
       const done = sorted().filter(hasResult).reverse();
@@ -1140,14 +1230,14 @@ const MODULES = [
           <div class="stat"><b>${allCount}</b><span>insgesamt</span></div>
           <div class="stat"><b>${bests.length}</b><span>Bestzeiten</span></div>
         </div>
-        ${bests.length ? `<h2>🏆 Bestzeiten</h2>${bests.map(({sec,e})=>`
+        ${bests.length ? `<h2>${I("trophy")}Bestzeiten</h2>${bests.map(({sec,e})=>`
           <div class="lrow" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.distance)}</div>
-          <div class="s">${sportOf(e.sport).ic} ${esc(e.title)} · ${fmtShort(e.date)} ${parse(e.date).getFullYear()}</div></div>
+          <div class="s">${I(sportOf(e.sport).ic,"tic")}${esc(e.title)} · ${fmtShort(e.date)} ${parse(e.date).getFullYear()}</div></div>
           <div class="big">${fmtSec(sec)}</div></div>`).join("")}` : ""}
         <h2>Alle Ergebnisse</h2>
         ${done.length ? done.map(e=>{
           const r = e.result, pl = [r.place ? "Platz "+esc(r.place)+(r.total?" von "+esc(r.total):"") : "", r.ak ? "AK "+esc(r.ak) : ""].filter(Boolean).join(" · ");
-          return `<div class="lrow" data-id="${esc(e.id)}"><div class="grow"><div class="t">${sportOf(e.sport).ic} ${esc(e.title)}</div>
+          return `<div class="lrow" data-id="${esc(e.id)}"><div class="grow"><div class="t">${I(sportOf(e.sport).ic,"tic")}${esc(e.title)}</div>
             <div class="s">${fmtShort(e.date)} ${parse(e.date).getFullYear()}${e.distance?" · "+esc(e.distance):""}${pl?"<br>"+pl:""}${r.note?"<br>„"+esc(r.note)+"“":""}</div></div>
             ${r.time?`<div class="big">${esc(r.time)}</div>`:""}</div>`;}).join("") :
           `<div class="empty" style="padding:20px">Noch keine Ergebnisse.<br>Öffne eine vergangene Veranstaltung und trag unter „Ergebnis“ deine Zeit ein.</div>`}`;
@@ -1155,7 +1245,7 @@ const MODULES = [
     }
   },
   {
-    id:"fees", name:"Startgeld", ic:"💶",
+    id:"fees", name:"Startgeld", ic:"euro",
     render(root){
       const withFee = STORE.events.filter(e=>e.fee>0);
       const years = [...new Set([new Date().getFullYear(), ...withFee.map(e=>parse(e.date).getFullYear())])].sort();
@@ -1164,10 +1254,10 @@ const MODULES = [
       const booked = list.filter(e=>e.status!=="watch");
       const sum = a => a.reduce((t,e)=>t+(+e.fee||0),0);
       const total = sum(booked), paid = sum(booked.filter(e=>e.paid)), open = total-paid, planned = sum(list.filter(e=>e.status==="watch"));
-      const row = e => `<div class="lrow"><div class="grow" data-open="${esc(e.id)}"><div class="t">${sportOf(e.sport).ic} ${esc(e.title)}</div>
+      const row = e => `<div class="lrow"><div class="grow" data-open="${esc(e.id)}"><div class="t">${I(sportOf(e.sport).ic,"tic")}${esc(e.title)}</div>
           <div class="s">${fmtShort(e.date)} · ${(STATUS[e.status]||STATUS.watch).name}</div></div>
           <div style="text-align:right"><div class="big">${eur(e.fee)}</div>
-          ${e.status!=="watch" ? `<button class="paybtn ${e.paid?"ok":""}" data-pay="${esc(e.id)}">${e.paid?"✓ bezahlt":"offen"}</button>` : ""}</div></div>`;
+          ${e.status!=="watch" ? `<button class="paybtn ${e.paid?"ok":""}" data-pay="${esc(e.id)}">${e.paid?I("check")+"bezahlt":"offen"}</button>` : ""}</div></div>`;
       root.innerHTML = `
         <div class="chips">${years.map(v=>`<button class="chip ${v===y?"on":""}" data-y="${v}">${v}</button>`).join("")}</div>
         <div class="stats">
@@ -1189,7 +1279,7 @@ const MODULES = [
     }
   },
   {
-    id:"training", name:"Training", ic:"📈",
+    id:"training", name:"Training", ic:"chart",
     render(root){
       const views = [["over","Fortschritt"],["acts","Aktivitäten"],["zones","Zonen"],["tests","Labortests"]];
       const W = Math.max(290, Math.min(608, (root.clientWidth||340) - 16));
@@ -1212,50 +1302,50 @@ const MODULES = [
     }
   },
   {
-    id:"more", name:"Mehr", ic:"⚙️",
+    id:"more", name:"Mehr", ic:"dots",
     render(root){
       const n = STORE.events.length;
       root.innerHTML = `
         <h2>Benachrichtigungen</h2>
         <div class="info">
-          <p>🔔 <b>In der App:</b> Unter „Übersicht“ erscheinen Hinweise, sobald eine Veranstaltung in deinem Erinnerungszeitraum liegt oder ein Anmeldeschluss naht.</p>
-          <p>📲 <b>Als echte iPhone-Mitteilung:</b> Öffne eine Veranstaltung und tippe auf „In iPhone-Kalender übernehmen“, dann auf „Hinzufügen“. Deine Erinnerung ist schon eingestellt – das iPhone meldet sich zuverlässig, auch wenn die App geschlossen ist.</p>
+          <p><b>In der App:</b> Unter „Übersicht“ erscheinen Hinweise, sobald eine Veranstaltung in deinem Erinnerungszeitraum liegt oder ein Anmeldeschluss naht.</p>
+          <p><b>Als echte iPhone-Mitteilung:</b> Öffne eine Veranstaltung und tippe auf „In iPhone-Kalender übernehmen“, dann auf „Hinzufügen“. Deine Erinnerung ist schon eingestellt – das iPhone meldet sich zuverlässig, auch wenn die App geschlossen ist.</p>
           <div class="actions"><button class="btn small" id="exportAll" ${n?"":"disabled"}>Alle kommenden in Kalender exportieren</button></div>
         </div>
         <h2>Vorschläge</h2>
         <div class="info">
-          <p>✨ Claude sucht jeden Sonntag nach neuen Veranstaltungen in Deutschland und der Alpenregion – über alle Sportarten.</p>
+          <p>Claude sucht jeden Sonntag nach neuen Veranstaltungen in Deutschland und der Alpenregion – über alle Sportarten.</p>
           <div class="actions"><button class="btn small" id="suggToggle">${SUGG.enabled ? "Vorschläge ausblenden" : "Vorschläge anzeigen"}</button>
             <button class="btn small" id="suggReset" ${SUGG.dismissed.size?"":"disabled"}>Ausgeblendete zurückholen (${SUGG.dismissed.size})</button></div>
         </div>
         <h2>Neuigkeiten</h2>
         <div class="info">
-          <p>✨ Was hat sich in den letzten Updates geändert?</p>
+          <p>Was hat sich in den letzten Updates geändert?</p>
           <div class="actions"><button class="btn small" id="whatsNew">Was ist neu</button></div>
         </div>
         <h2>Feiertage</h2>
         <div class="info">
-          <p>🎉 Feiertage werden im Kalender rot markiert. Wähle dein Bundesland für die regionalen Feiertage:</p>
+          <p>Feiertage werden im Kalender rot markiert. Wähle dein Bundesland für die regionalen Feiertage:</p>
           <label class="field" style="margin:8px 0 0"><select id="stateSel">${STATES.map(([k,n])=>`<option value="${k}" ${HSTATE===k?"selected":""}>${n}</option>`).join("")}</select></label>
         </div>
         <h2>Packliste</h2>
         <div class="info">
-          <p>🎒 Deine Grundausstattung – sie erscheint automatisch in jeder Veranstaltung, passend zur Sportart.</p>
+          <p>Deine Grundausstattung – sie erscheint automatisch in jeder Veranstaltung, passend zur Sportart.</p>
           <div class="actions"><button class="btn small" id="editTpl">Packliste bearbeiten</button></div>
         </div>
         <h2>App weitergeben</h2>
         <div class="info">
-          <p>👋 Schick einem Freund einfach diesen Link. Er bekommt seine eigene, leere App – deine Einträge sieht er nicht.</p>
+          <p>Schick einem Freund einfach diesen Link. Er bekommt seine eigene, leere App – deine Einträge sieht er nicht.</p>
           <p><b>${esc(location.href.split("#")[0])}</b></p>
           <div class="actions"><button class="btn small" id="shareApp">Link teilen</button></div>
         </div>
         <h2>Auf den Home-Bildschirm</h2>
         <div class="info">
-          <p>In Safari unten auf <b>Teilen</b> ⬆️ tippen → <b>„Zum Home-Bildschirm“</b>. Danach startet „Mein Sportticker“ wie eine App.</p>
+          <p>In Safari unten auf <b>Teilen</b> ${I("share")}tippen → <b>„Zum Home-Bildschirm“</b>. Danach startet „Mein Sportticker“ wie eine App.</p>
         </div>
         <h2>Daten &amp; Sicherung</h2>
         <div class="info">
-          <p>📱 Deine Einträge sind auf diesem iPhone gespeichert. ${n} Veranstaltung${n===1?"":"en"} vorhanden.</p>
+          <p>Deine Einträge sind auf diesem iPhone gespeichert. ${n} Veranstaltung${n===1?"":"en"} vorhanden.</p>
           <p>Erstelle ab und zu eine Sicherung – z. B. in die Notizen-App einfügen. Deine Trainingsdaten (Labortests, Aktivitäten) sind mit drin. Gespeicherte Tickets und GPX-Routen sind nicht in der Sicherung enthalten.</p>
           <div class="actions"><button class="btn small" id="backup" ${n||TR.data.tests.length||TR.data.acts.length?"":"disabled"}>Sicherung kopieren</button></div>
         </div>
@@ -1355,7 +1445,7 @@ function buildICS(list){
   for(const e of list){
     const url = safeUrl(e.url);
     const st = (STATUS[e.status]||STATUS.watch).name;
-    L = L.concat(icsEvent(e.id, sportOf(e.sport).ic+" "+e.title, e.date, e.time, 3,
+    L = L.concat(icsEvent(e.id, e.title, e.date, e.time, 3,
       "Status: "+st+(e.distance?"\nStrecke: "+e.distance:"")+(e.stay?"\nUnterkunft: "+e.stay:"")+stagesTxt(e)+(e.notes?"\n"+e.notes:""), e.location, url, e.remind||0, endOf(e)));
     if(e.status==="watch" && e.deadline && daysUntil(e.deadline)>=0){
       L = L.concat(icsEvent(e.id+"-ddl", "Anmeldeschluss: "+e.title, e.deadline, "", 0, "Jetzt anmelden!", "", url, 2));
@@ -1404,7 +1494,7 @@ function openEditor(ev, presetDate, keepNew){
     </div>
     <label class="field"><span>Enddatum (nur bei mehrtägigen Veranstaltungen)</span><input type="date" id="f_end" value="${esc(e.endDate||"")}"></label>
     <div class="two">
-      <label class="field"><span>Sportart</span><select id="f_sport">${SPORTS.map(s=>`<option value="${s.id}" ${e.sport===s.id?"selected":""}>${s.ic} ${s.name}</option>`).join("")}</select></label>
+      <label class="field"><span>Sportart</span><select id="f_sport">${SPORTS.map(s=>`<option value="${s.id}" ${e.sport===s.id?"selected":""}>${s.name}</option>`).join("")}</select></label>
       <label class="field"><span>Strecke / Distanz</span><input id="f_distance" value="${esc(e.distance)}" placeholder="z. B. 21,1 km"></label>
     </div>
     <label class="field"><span>Ort / Adresse</span><input id="f_location" value="${esc(e.location)}" placeholder="z. B. Hamburg, Rathausmarkt"></label>
@@ -1414,12 +1504,12 @@ function openEditor(ev, presetDate, keepNew){
     <label class="field"><span>Link zur Veranstalter-Website</span><input type="url" inputmode="url" autocapitalize="off" id="f_url" value="${esc(e.url)}" placeholder="https://…"></label>
     <div class="ai-box" id="aiBox">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <button class="btn small primary" id="aiStart">🤖 Mit Claude ausfüllen</button><span class="pill beta">Beta</span>
+        <button class="btn small primary" id="aiStart">${I("sparkle")}Mit Claude ausfüllen</button><span class="pill beta">Beta</span>
       </div>
       <div class="step" id="aiHint">Link einfügen, dann tippen: Claude liest die Veranstalterseite und ergänzt Datum, Ort, Strecke, Startgeld und mehr.</div>
       <div id="aiStep2" style="display:none">
         <div class="step"><b>Schritt 2:</b> In Claude die Antwort (den Block mit „SPORTTICKER“) kopieren, zurückkommen und hier tippen:</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="aiPaste">📋 Antwort einfügen</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="aiPaste">${I("clipboard")}Antwort einfügen</button>
           <button class="btn small" id="aiManual">Text selbst einfügen</button></div>
         <div id="aiManualBox" style="display:none"><textarea id="aiText" placeholder="Antwort von Claude hier einfügen …"></textarea>
           <div class="actions" style="margin-top:6px"><button class="btn small primary" id="aiApply">Übernehmen</button></div></div>
@@ -1431,24 +1521,24 @@ function openEditor(ev, presetDate, keepNew){
     </div>
     <div class="hint">Beim Status „Beobachtet“ wirst du 14 Tage vor dem Anmeldeschluss erinnert.</div>
     <label class="field"><span>Notizen</span><textarea id="f_notes" placeholder="Startnummer, Anreise, Unterkunft …">${esc(e.notes)}</textarea></label>
-    <h4 class="sec">🗺 Route &amp; Etappen</h4>
+    <h4 class="sec">${I("route")}Route &amp; Etappen</h4>
     <div id="gpxArea"></div>
     <input type="file" id="f_gpx" style="display:none">
     <div id="stageList"></div>
     <button class="btn" id="stageAdd" style="width:100%;margin-bottom:4px">+ Etappe hinzufügen</button>
     <div class="hint" style="margin-top:6px">Für Touren und Etappenrennen: pro Tag Kilometer, Höhenmeter und Übernachtung.</div>
-    <h4 class="sec">🎟 Ticket / Startunterlagen</h4>
+    <h4 class="sec">${I("ticket")}Ticket / Startunterlagen</h4>
     <div id="ticketArea"></div>
     <input type="file" id="f_ticket" accept="image/*,application/pdf" style="display:none">
-    <h4 class="sec">💶 Startgeld</h4>
+    <h4 class="sec">${I("euro")}Startgeld</h4>
     <div class="two">
       <label class="field"><span>Betrag (€)</span><input id="f_fee" inputmode="decimal" value="${e.fee ? String(e.fee).replace(".",",") : ""}" placeholder="z. B. 35"></label>
       <div class="field"><span>Bezahlt?</span><div class="seg" id="f_paid">
         <button type="button" data-p="0" class="watch ${!e.paid?"on":""}">Offen</button><button type="button" data-p="1" class="reg ${e.paid?"on":""}">Bezahlt</button></div></div>
     </div>
-    <h4 class="sec">🎒 Packliste</h4>
+    <h4 class="sec">${I("backpack")}Packliste</h4>
     <button class="btn" id="openPack" style="width:100%;margin-bottom:4px">Packliste öffnen · ${pp.c} von ${pp.n} gepackt</button>
-    <h4 class="sec">⏱ Ergebnis</h4>
+    <h4 class="sec">${I("stopwatch")}Ergebnis</h4>
     <div class="two">
       <label class="field"><span>Zielzeit (h:mm:ss)</span><input id="f_rtime" value="${esc(r.time)}" placeholder="z. B. 1:45:30"></label>
       <label class="field"><span>Platz gesamt</span><input id="f_rplace" inputmode="numeric" value="${esc(r.place)}" placeholder="z. B. 128"></label>
@@ -1458,8 +1548,8 @@ function openEditor(ev, presetDate, keepNew){
       <label class="field"><span>Platz Altersklasse</span><input id="f_rak" value="${esc(r.ak)}" placeholder="z. B. 12 (M50)"></label>
     </div>
     <label class="field"><span>Wie lief's?</span><input id="f_rnote" value="${esc(r.note)}" placeholder="z. B. Neue Bestzeit!"></label>
-    ${safeUrl(e.url) && !isNew ? `<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px" href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">Veranstalter-Website öffnen ↗</a>` : ""}
-    <div class="actions"><button class="btn" id="toCal">📲 In iPhone-Kalender übernehmen</button></div>
+    ${safeUrl(e.url) && !isNew ? `<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px" href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">Veranstalter-Website öffnen ${I("external","after")}</a>` : ""}
+    <div class="actions"><button class="btn" id="toCal">${I("calplus")}In iPhone-Kalender übernehmen</button></div>
     ${!isNew ? `<div class="actions" style="margin-top:10px"><button class="btn danger" id="del">Löschen</button></div>` : ""}
     <div id="delConfirm"></div>`;
   $("#f_status").querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -1545,19 +1635,19 @@ function readForm(){
 async function renderTicketArea(){
   const box = $("#ticketArea"); if(!box) return;
   const e = editing;
-  const wallet = IS_IOS ? `<a class="btn small" href="shoebox://" style="text-decoration:none">💳 Wallet öffnen</a>` : "";
+  const wallet = IS_IOS ? `<a class="btn small" href="shoebox://" style="text-decoration:none">${I("wallet")}Wallet öffnen</a>` : "";
   if(!e.hasTicket){
     box.innerHTML = `<div class="maprow" style="margin-top:0"><button class="btn small" id="tAdd">+ Ticket hinzufügen</button>${wallet}</div>
       <div class="hint">Foto, Screenshot oder PDF – z. B. der QR-Code aus der Anmeldebestätigung.</div>`;
   }else{
-    let thumb = `<div class="thumb">📄</div>`;
+    let thumb = `<div class="thumb">${I("file")}</div>`;
     if(e.ticketType !== "application/pdf"){
       try{ const t = await TICKETS.get(e.id); if(t && t.blob){ const u = URL.createObjectURL(t.blob); thumb = `<img class="thumb" src="${u}" alt="">`; } }catch{}
     }
     if(!$("#ticketArea")) return;
     box.innerHTML = `<div class="ticket-box">${thumb}<div style="flex:1"><b>Ticket gespeichert</b>
         <div class="sub">${e.ticketType==="application/pdf"?"PDF":"Bild"} · nur auf diesem Gerät</div></div></div>
-      <div class="maprow" style="margin-top:0"><button class="btn small primary" id="tShow">🎟 Anzeigen</button>
+      <div class="maprow" style="margin-top:0"><button class="btn small primary" id="tShow">${I("ticket")}Anzeigen</button>
         <button class="btn small" id="tAdd">Ersetzen</button><button class="btn small danger" id="tDel">Entfernen</button>${wallet}</div>`;
     $("#tShow").onclick = () => showTicket(e.id);
     $("#tDel").onclick = async () => {
@@ -1643,24 +1733,24 @@ function renderGpxArea(){
       <div class="hint">Die .gpx-Datei z. B. aus Komoot. Sie bleibt auf diesem Gerät und lässt sich später an Komoot, Garmin & Co. weitergeben.</div>`;
   }else{
     const info = [e.gpxKm ? e.gpxKm.toLocaleString("de-DE")+" km" : "", e.gpxHm ? "ca. "+e.gpxHm.toLocaleString("de-DE")+" Hm" : ""].filter(Boolean).join(" · ");
-    box.innerHTML = `<div class="ticket-box"><div class="thumb">🗺</div><div style="flex:1;min-width:0"><b>Route gespeichert</b>
+    box.innerHTML = `<div class="ticket-box"><div class="thumb">${I("route")}</div><div style="flex:1;min-width:0"><b>Route gespeichert</b>
         <div class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.gpxName||"route.gpx")}</div>${info?`<div class="sub">${esc(info)}</div>`:""}</div></div>
-      <div class="maprow" style="margin-top:0"><button class="btn small primary" id="gShare">📤 Route öffnen / teilen</button>
+      <div class="maprow" style="margin-top:0"><button class="btn small primary" id="gShare">${I("share")}Route öffnen / teilen</button>
         <button class="btn small" id="gAdd">Ersetzen</button><button class="btn small danger" id="gDel">Entfernen</button></div>
       <div class="ai-box" id="planBox">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <b style="font-size:14px">✨ Etappen aus Route vorschlagen</b></div>
+          <b style="font-size:14px">${I("sparkle")}Etappen aus Route vorschlagen</b></div>
         <div class="step">Teilt die Route gleichmäßig auf die Tage auf – mit Kilometern und Höhenmetern pro Tag. Liegt ein Campingplatz-Wegpunkt aus der GPX-Datei in der Nähe, endet die Etappe dort.</div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <label style="display:flex;align-items:center;gap:6px;font-size:14px">Tage <input id="planDays" type="number" inputmode="numeric" min="1" max="30" value="${planDefaultDays()}" style="width:64px;border:0;border-radius:10px;padding:8px;background:var(--bg);box-shadow:0 0 0 1px var(--line) inset;font-size:15px"></label>
           <button class="btn small primary" id="planGo">Aufteilen</button></div>
         <div id="planConfirm"></div>
         <div id="campBox" style="display:${(e.stages||[]).some(x=>x.lat)?"block":"none"}">
-          <div class="step" style="margin-top:12px"><b>🏕 Campingplätze finden</b> <span class="pill beta">Beta</span><br>Claude sucht passende Plätze an jedem Etappenende (auch ein paar km abseits).</div>
-          <button class="btn small primary" id="campStart">🤖 Mit Claude suchen</button>
+          <div class="step" style="margin-top:12px"><b>${I("tent")}Campingplätze finden</b> <span class="pill beta">Beta</span><br>Claude sucht passende Plätze an jedem Etappenende (auch ein paar km abseits).</div>
+          <button class="btn small primary" id="campStart">${I("sparkle")}Mit Claude suchen</button>
           <div id="campStep2" style="display:none">
             <div class="step"><b>Schritt 2:</b> In Claude den Block mit „ETAPPEN“ kopieren, zurückkommen und tippen:</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="campPaste">📋 Antwort einfügen</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" id="campPaste">${I("clipboard")}Antwort einfügen</button>
               <button class="btn small" id="campManual">Text selbst einfügen</button></div>
             <div id="campManualBox" style="display:none"><textarea id="campText" placeholder="Antwort von Claude hier einfügen …"></textarea>
               <div class="actions" style="margin-top:6px"><button class="btn small primary" id="campApply">Übernehmen</button></div></div>
@@ -1829,13 +1919,13 @@ function openPack(){
     <div class="grab"></div>
     <div class="sheet-head">
       <button class="btn small" id="packBack">‹ Zurück</button>
-      <h3>🎒 Packliste</h3>
+      <h3>${I("backpack")}Packliste</h3>
       <button class="btn small" id="packReset">Leeren</button>
     </div>
     <div class="sub">${esc(e.title || "Neue Veranstaltung")} · ${p.c} von ${p.n} gepackt</div>
     <div class="progress"><i style="width:${p.n ? Math.round(p.c/p.n*100) : 0}%"></i></div>
     ${items.map((it,i)=>`<button class="pack-item ${done.includes(it)?"on":""}" data-i="${i}">
-      <span class="box">${done.includes(it)?"✓":""}</span><span class="lbl">${esc(it)}</span>
+      <span class="box">${done.includes(it)?I("check"):""}</span><span class="lbl">${esc(it)}</span>
       ${extra.includes(it) ? `<span class="x" data-del="${i}">×</span>` : ""}</button>`).join("")}
     <div class="addrow"><input id="packNew" placeholder="Nur für diese Veranstaltung …"><button class="btn small primary" id="packAdd">+</button></div>
     <div class="hint">Die Grundausstattung bearbeitest du unter Mehr → Packliste.</div>`;
@@ -1856,11 +1946,11 @@ function openPack(){
   $("#packBack").onclick = () => openEditor(editing, null, editingNew);
 }
 function openTemplateEditor(){
-  const cats = [{id:"common", name:"Für alle Veranstaltungen", ic:"🎽"}, ...SPORTS];
+  const cats = [{id:"common", name:"Für alle Veranstaltungen", ic:"star"}, ...SPORTS];
   $("#sheetInner").innerHTML = `
     <div class="grab"></div>
-    <div class="sheet-head"><span style="width:70px"></span><h3>🎒 Grundausstattung</h3><button class="btn small primary" id="tplDone">Fertig</button></div>
-    ${cats.map(c=>`<h4 class="sec">${c.ic} ${esc(c.name)}</h4>
+    <div class="sheet-head"><span style="width:70px"></span><h3>${I("backpack")}Grundausstattung</h3><button class="btn small primary" id="tplDone">Fertig</button></div>
+    ${cats.map(c=>`<h4 class="sec">${I(c.ic)}${esc(c.name)}</h4>
       ${(PACK.tpl[c.id]||[]).map((it,i)=>`<div class="tpl-item"><span>${esc(it)}</span><button data-c="${c.id}" data-i="${i}" aria-label="Entfernen">×</button></div>`).join("")}
       <div class="addrow"><input data-new="${c.id}" placeholder="Hinzufügen …"><button class="btn small" data-add="${c.id}">+</button></div>`).join("")}
     <div class="actions" style="margin-top:14px"><button class="btn small" id="tplReset">Vorschlagsliste wiederherstellen</button></div>`;
@@ -1893,8 +1983,8 @@ function mapsUrl(q, route){
 }
 function mapButtons(q){
   if(!q) return "";
-  return `<a class="btn small" href="${esc(mapsUrl(q))}" target="_blank" rel="noopener">📍 In Karten zeigen</a>
-          <a class="btn small" href="${esc(mapsUrl(q,true))}" target="_blank" rel="noopener">🧭 Route</a>`;
+  return `<a class="btn small" href="${esc(mapsUrl(q))}" target="_blank" rel="noopener">${I("pin")}In Karten zeigen</a>
+          <a class="btn small" href="${esc(mapsUrl(q,true))}" target="_blank" rel="noopener">${I("nav")}Route</a>`;
 }
 
 /* ---------- Tickets (auf dem Gerät, in IndexedDB) ---------- */
@@ -1975,22 +2065,22 @@ function openSuggestions(){
   const upd = SUGG.data && SUGG.data.updated ? fmtShort(SUGG.data.updated)+" "+SUGG.data.updated.slice(0,4) : "–";
   $("#sheetInner").innerHTML = `
     <div class="grab"></div>
-    <div class="sheet-head"><span style="width:70px"></span><h3>✨ Vorschläge${BETA()}</h3><button class="btn small primary" id="sgDone">Fertig</button></div>
+    <div class="sheet-head"><span style="width:70px"></span><h3>${I("sparkle")}Vorschläge${BETA()}</h3><button class="btn small primary" id="sgDone">Fertig</button></div>
     <div class="sub" style="margin-bottom:10px">${esc(SUGG.data && SUGG.data.region || "")} · recherchiert von Claude · Stand ${upd}</div>
-    ${areas.length>1 ? `<div class="chips"><button class="chip ${suggArea==="all"?"on":""}" data-sa="all">🌍 Überall</button>${areas.map(a=>`<button class="chip ${suggArea===a?"on":""}" data-sa="${esc(a)}">${a==="Alpen"?"🏔 Alpen":a==="Deutschland"?"🇩🇪 Deutschland":esc(a)}</button>`).join("")}</div>` : ""}
-    ${sports.length>1 ? `<div class="chips"><button class="chip ${suggFilter==="all"?"on":""}" data-sf="all">Alle</button>${sports.map(sp=>`<button class="chip ${suggFilter===sp?"on":""}" data-sf="${sp}">${sportOf(sp).ic} ${sportOf(sp).name}</button>`).join("")}</div>` : ""}
+    ${areas.length>1 ? `<div class="chips"><button class="chip ${suggArea==="all"?"on":""}" data-sa="all">Überall</button>${areas.map(a=>`<button class="chip ${suggArea===a?"on":""}" data-sa="${esc(a)}">${esc(a)}</button>`).join("")}</div>` : ""}
+    ${sports.length>1 ? `<div class="chips"><button class="chip ${suggFilter==="all"?"on":""}" data-sf="all">Alle</button>${sports.map(sp=>`<button class="chip ${suggFilter===sp?"on":""}" data-sf="${sp}">${sportOf(sp).name}</button>`).join("")}</div>` : ""}
     ${list.length ? list.map(x=>{
       const d = parse(x.date), url = safeUrl(x.url);
       return `<div class="sugg">
         <div class="head"><div class="date"><div class="d">${x.dateStatus==="offen"?"?":d.getDate()}</div><div class="m">${MON_SHORT[d.getMonth()]}</div></div>
-        <div class="body"><div class="title">${sportOf(x.sport).ic} ${esc(x.title)}</div>
+        <div class="body"><div class="title">${I(sportOf(x.sport).ic,"tic")}${esc(x.title)}</div>
           <div class="meta">${esc([suggDate(x), x.location].filter(Boolean).join(" · "))}</div>
           <div class="row" style="margin-top:6px">${newIds.has(x.id)?`<span class="pill new">Neu</span>`:""}
             ${x.dateStatus==="offen"?`<span class="pill tbc">Termin offen</span>`:x.dateStatus==="unbestätigt"?`<span class="pill tbc">Termin unbestätigt</span>`:""}
             ${x.distance?`<span class="pill count">${esc(x.distance)}</span>`:""}</div></div></div>
         ${x.info?`<p class="info">${esc(x.info)}</p>`:""}
         <div class="acts"><button class="btn primary" data-watch="${esc(x.id)}">+ Beobachten</button>
-          ${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Website ↗</a>`:""}
+          ${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Website ${I("external","after")}</a>`:""}
           <button class="btn" data-hide="${esc(x.id)}">Ausblenden</button></div>
       </div>`;}).join("") : `<div class="empty">Gerade keine offenen Vorschläge.<br>Jeden Sonntag kommen neue dazu.</div>`}
     <div class="hint" style="margin-top:8px">Die Vorschläge recherchiert Claude jeden Sonntag neu. Termine bitte vor der Anmeldung auf der Veranstalterseite prüfen.</div>`;
@@ -2066,55 +2156,59 @@ function aiApply(text){
 }
 
 /* ---------- Was ist neu ---------- */
-const APP_VERSION = 12;
+const APP_VERSION = 13;
 const IS_PREVIEW = true; // Vorabversion – nach dem Testen auf false setzen
 const BETA = () => IS_PREVIEW ? `<span class="pill beta">Vorabversion</span>` : "";
 const SEEN_KEY = "sportticker.seenVersion";
 const CHANGELOG = [
+  {v:13, date:"17.12.2026", items:[
+    "Neues Design: klarere Schrift, ruhigere Farben und eigene Icons statt Emojis",
+    "Dunkelmodus passend zum neuen Look",
+    "Neues App-Symbol – es erscheint, wenn du den Sportticker neu zum Home-Bildschirm hinzufügst"]},
   {v:12, date:"17.12.2026", items:[
-    "✨ Etappen aus Route vorschlagen: Anzahl der Tage wählen – der Sportticker teilt deine GPX-Route gleichmäßig auf und rechnet Kilometer und Höhenmeter pro Tag aus",
-    "🏕 Liegen Campingplatz-Wegpunkte in der GPX-Datei, enden die Etappen nach Möglichkeit dort",
-    "🤖 Campingplätze mit Claude suchen (Beta): Claude bekommt die Etappenenden, sucht passende Plätze und du fügst die Antwort mit einem Tipp ein",
-    "🗺 So geht’s mit Komoot: Tour als GPX exportieren → neuer Eintrag → „+ GPX-Route hinzufügen“ → „Aufteilen“"]},
+    "Etappen aus Route vorschlagen: Anzahl der Tage wählen – der Sportticker teilt deine GPX-Route gleichmäßig auf und rechnet Kilometer und Höhenmeter pro Tag aus",
+    "Liegen Campingplatz-Wegpunkte in der GPX-Datei, enden die Etappen nach Möglichkeit dort",
+    "Campingplätze mit Claude suchen (Beta): Claude bekommt die Etappenenden, sucht passende Plätze und du fügst die Antwort mit einem Tipp ein",
+    "So geht’s mit Komoot: Tour als GPX exportieren → neuer Eintrag → „+ GPX-Route hinzufügen“ → „Aufteilen“"]},
   {v:11, date:"17.12.2026", items:[
-    "🗺 Etappen: Für Touren und Etappenrennen pro Tag Kilometer, Höhenmeter, Übernachtung und Notiz eintragen – das Datum jeder Etappe ergibt sich automatisch",
-    "🏕 Jede Übernachtung mit „In Karten zeigen“ und „Route“",
-    "📂 GPX-Route im Eintrag speichern (z. B. aus Komoot) und mit „Route öffnen / teilen“ an Komoot, Garmin & Co. weitergeben",
-    "🔔 Während der Tour zeigt der Sportticker oben die heutige Etappe mit Ziel",
-    "📲 Die Etappen stehen auch im iPhone-Kalender-Eintrag"]},
+    "Etappen: Für Touren und Etappenrennen pro Tag Kilometer, Höhenmeter, Übernachtung und Notiz eintragen – das Datum jeder Etappe ergibt sich automatisch",
+    "Jede Übernachtung mit „In Karten zeigen“ und „Route“",
+    "GPX-Route im Eintrag speichern (z. B. aus Komoot) und mit „Route öffnen / teilen“ an Komoot, Garmin & Co. weitergeben",
+    "Während der Tour zeigt der Sportticker oben die heutige Etappe mit Ziel",
+    "Die Etappen stehen auch im iPhone-Kalender-Eintrag"]},
   {v:10, date:"06.12.2026", items:[
-    "📂 Aktivitäten importieren: .fit, .gpx und .tcx von Garmin, Strava, Wahoo, Zwift & Co. – auch die .zip aus „Original exportieren“ und mehrere Dateien auf einmal",
-    "⚡ Dauer, Distanz, Höhenmeter, Ø-Puls, Max-Puls, Ø-Leistung und Normalized Power werden automatisch ausgelesen",
-    "🎯 Echte Zeit in jeder Zone: Bei importierten Einheiten zählt der komplette Pulsverlauf, nicht nur der Durchschnitt",
-    "🔒 Die Dateien werden nur auf deinem iPhone ausgewertet – nichts wird hochgeladen"]},
+    "Aktivitäten importieren: .fit, .gpx und .tcx von Garmin, Strava, Wahoo, Zwift & Co. – auch die .zip aus „Original exportieren“ und mehrere Dateien auf einmal",
+    "Dauer, Distanz, Höhenmeter, Ø-Puls, Max-Puls, Ø-Leistung und Normalized Power werden automatisch ausgelesen",
+    "Echte Zeit in jeder Zone: Bei importierten Einheiten zählt der komplette Pulsverlauf, nicht nur der Durchschnitt",
+    "Die Dateien werden nur auf deinem iPhone ausgewertet – nichts wird hochgeladen"]},
   {v:9, date:"06.12.2026", items:[
-    "📈 Neuer Bereich „Training“: deine Leistungsdiagnostik und deine Einheiten an einem Ort",
-    "🧪 Labortest eintragen – von Hand oder mit Claude direkt aus dem PDF-Bericht auslesen (Beta). Daraus entstehen deine Trainingszonen für Rad und Laufen.",
-    "🚴 Aktivitäten erfassen: Dauer, Distanz, Ø-Leistung, Ø-Puls, Höhenmeter und gefühlte Anstrengung",
-    "📊 Leistung zu Puls: Deine Radeinheiten liegen als Punkte über der Laborlinie – wandern sie nach oben, wirst du fitter",
-    "⚡ Effizienz-Verlauf (Watt bzw. Meter pro Herzschlag) mit Trend und Vergleich zu den Vorwochen",
-    "🎯 Zonen-Rechner: Puls eintippen und sofort sehen, in welchem Bereich du bist"]},
+    "Neuer Bereich „Training“: deine Leistungsdiagnostik und deine Einheiten an einem Ort",
+    "Labortest eintragen – von Hand oder mit Claude direkt aus dem PDF-Bericht auslesen (Beta). Daraus entstehen deine Trainingszonen für Rad und Laufen.",
+    "Aktivitäten erfassen: Dauer, Distanz, Ø-Leistung, Ø-Puls, Höhenmeter und gefühlte Anstrengung",
+    "Leistung zu Puls: Deine Radeinheiten liegen als Punkte über der Laborlinie – wandern sie nach oben, wirst du fitter",
+    "Effizienz-Verlauf (Watt bzw. Meter pro Herzschlag) mit Trend und Vergleich zu den Vorwochen",
+    "Zonen-Rechner: Puls eintippen und sofort sehen, in welchem Bereich du bist"]},
   {v:8, date:"14.11.2026", items:[
-    "🤖 Mit Claude ausfüllen (Beta): Link zur Veranstalterseite einfügen, tippen – Claude liest die Seite und ergänzt Datum, Startzeit, Ort, Strecke, Startgeld, Anmeldeschluss und Hinweise",
-    "📋 So geht’s: Claude öffnet sich mit fertiger Anfrage → Antwort kopieren → zurück in den Sportticker → „Antwort einfügen“. Ausgefüllte Felder leuchten kurz grün auf.",
-    "🧪 Die Funktion ist noch in der Testphase – über Rückmeldungen freue ich mich!"]},
+    "Mit Claude ausfüllen (Beta): Link zur Veranstalterseite einfügen, tippen – Claude liest die Seite und ergänzt Datum, Startzeit, Ort, Strecke, Startgeld, Anmeldeschluss und Hinweise",
+    "So geht’s: Claude öffnet sich mit fertiger Anfrage → Antwort kopieren → zurück in den Sportticker → „Antwort einfügen“. Ausgefüllte Felder leuchten kurz grün auf.",
+    "Die Funktion ist noch in der Testphase – über Rückmeldungen freue ich mich!"]},
   {v:7, date:"14.11.2026", items:[
-    "✨ Vorschläge: Claude sucht jeden Sonntag nach neuen Veranstaltungen in ganz Deutschland und der Alpenregion – Rad, Gravel/Bikepacking, Laufen, Trail, Triathlon und Wandern",
-    "🗺 Filter nach Region (Deutschland / Alpen) und Sportart",
-    "➕ Mit einem Tipp auf „Beobachten“ landet ein Vorschlag direkt in deinen Veranstaltungen",
-    "⚙️ Unter Mehr → Vorschläge kannst du sie ausblenden oder Ausgeblendete zurückholen"]},
+    "Vorschläge: Claude sucht jeden Sonntag nach neuen Veranstaltungen in ganz Deutschland und der Alpenregion – Rad, Gravel/Bikepacking, Laufen, Trail, Triathlon und Wandern",
+    "Filter nach Region (Deutschland / Alpen) und Sportart",
+    "Mit einem Tipp auf „Beobachten“ landet ein Vorschlag direkt in deinen Veranstaltungen",
+    "Unter Mehr → Vorschläge kannst du sie ausblenden oder Ausgeblendete zurückholen"]},
   {v:6, date:"14.11.2026", items:[
-    "📍 Apple Karten: Veranstaltungsort und Unterkunft direkt in Karten zeigen oder die Route starten",
-    "🛏 Neues Feld „Unterkunft“ für Hotel, Pension oder Campingplatz",
-    "🎟 Ticket speichern: Foto, Screenshot oder PDF deiner Startunterlagen in der Veranstaltung ablegen und mit einem Tipp vorzeigen – auch ohne Internet",
-    "💳 Liegt dein Ticket schon in Apple Wallet, öffnet „Wallet öffnen“ die Wallet-App direkt"]},
+    "Apple Karten: Veranstaltungsort und Unterkunft direkt in Karten zeigen oder die Route starten",
+    "Neues Feld „Unterkunft“ für Hotel, Pension oder Campingplatz",
+    "Ticket speichern: Foto, Screenshot oder PDF deiner Startunterlagen in der Veranstaltung ablegen und mit einem Tipp vorzeigen – auch ohne Internet",
+    "Liegt dein Ticket schon in Apple Wallet, öffnet „Wallet öffnen“ die Wallet-App direkt"]},
   {v:5, date:"13.11.2026", items:[
-    "🚵 Neue Sportart Gravel / Bikepacking – mit ausführlicher Packliste von Rahmentasche bis Schlafsack",
-    "🥾 Neue Sportart Wandern – mit eigener Packliste",
-    "📆 Mehrtägige Veranstaltungen: Trag ein Enddatum ein, z. B. für Etappenrennen. Der Kalender zeigt sie an jedem Tag.",
-    "✨ Dieser Hinweis: Nach jedem Update siehst du einmal, was neu ist. Unter Mehr → „Was ist neu“ jederzeit wieder."]},
-  {v:4, date:"13.11.2026", items:["🎉 Deutsche Feiertage im Kalender, mit Auswahl des Bundeslands"]},
-  {v:3, date:"13.11.2026", items:["🎒 Packliste","💶 Startgeld mit Jahresübersicht","⏱ Ergebnisse und Bestzeiten","👋 App weitergeben"]}
+    "Neue Sportart Gravel / Bikepacking – mit ausführlicher Packliste von Rahmentasche bis Schlafsack",
+    "Neue Sportart Wandern – mit eigener Packliste",
+    "Mehrtägige Veranstaltungen: Trag ein Enddatum ein, z. B. für Etappenrennen. Der Kalender zeigt sie an jedem Tag.",
+    "Dieser Hinweis: Nach jedem Update siehst du einmal, was neu ist. Unter Mehr → „Was ist neu“ jederzeit wieder."]},
+  {v:4, date:"13.11.2026", items:["Deutsche Feiertage im Kalender, mit Auswahl des Bundeslands"]},
+  {v:3, date:"13.11.2026", items:["Packliste","Startgeld mit Jahresübersicht","Ergebnisse und Bestzeiten","App weitergeben"]}
 ];
 function showWhatsNew(sinceVersion){
   const list = CHANGELOG.filter(c => c.v > sinceVersion);
@@ -2122,11 +2216,11 @@ function showWhatsNew(sinceVersion){
   $("#sheetInner").innerHTML = `
     <div class="grab"></div>
     <div style="text-align:center;margin:6px 0 4px"><img src="icon-180.png" alt="" style="width:64px;height:64px;border-radius:15px"></div>
-    <h3 style="text-align:center;margin:6px 0 2px;font-size:21px">Was ist neu?</h3>
+    <h3 style="text-align:center;margin:6px 0 2px;font-family:var(--display);font-size:26px">Was ist neu?</h3>
     <div class="sub" style="text-align:center;margin-bottom:12px">Mein Sportticker · Version ${APP_VERSION}${IS_PREVIEW?" (Vorabversion)":""}</div>
-    ${IS_PREVIEW && list.some(c=>c.v===APP_VERSION) ? `<div class="hol-banner" style="background:var(--watch-soft);color:var(--watch)">🧪 Das ist eine Vorabversion: Neue Funktionen werden noch getestet und können sich ändern.</div>` : ""}
+    ${IS_PREVIEW && list.some(c=>c.v===APP_VERSION) ? `<div class="hol-banner" style="background:var(--watch-soft);color:var(--watch)">${I("flask")}Das ist eine Vorabversion: Neue Funktionen werden noch getestet und können sich ändern.</div>` : ""}
     ${list.map(c=>`<div class="info"><p class="sub" style="margin:0 0 4px">Version ${c.v}${IS_PREVIEW&&c.v===APP_VERSION?" (Vorabversion)":""} · ${c.date}</p>
-      ${c.items.map(i=>`<p>${esc(i)}</p>`).join("")}</div>`).join("")}
+      ${c.items.map(i=>`<p class="wn">${esc(i)}</p>`).join("")}</div>`).join("")}
     <div class="actions" style="margin-top:12px"><button class="btn primary" id="wnOk">Alles klar</button></div>`;
   $("#wnOk").onclick = closeEditor;
   $("#backdrop").classList.add("open"); $("#sheet").classList.add("open");
@@ -2146,7 +2240,7 @@ function checkWhatsNew(){
 /* ---------- Haupt-Rendering ---------- */
 function render(){
   const bb = $("#betaBadge"); if(bb) bb.innerHTML = IS_PREVIEW ? `<span class="pill beta">Vorab</span>` : "";
-  $("#tabs").innerHTML = MODULES.map(m=>`<button class="tab ${UI.tab===m.id?"on":""}" data-t="${m.id}"><span class="ic">${m.ic}</span>${m.name}</button>`).join("");
+  $("#tabs").innerHTML = MODULES.map(m=>`<button class="tab ${UI.tab===m.id?"on":""}" data-t="${m.id}">${I(m.ic,"ic")}${m.name}</button>`).join("");
   $("#tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { UI.tab = b.dataset.t; render(); window.scrollTo(0,0); });
   const reg = STORE.events.filter(e=>e.status==="reg" && daysUntil(endOf(e))>=0).length;
   const watch = STORE.events.filter(e=>e.status==="watch" && daysUntil(endOf(e))>=0).length;
